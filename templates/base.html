@@ -203,6 +203,57 @@
                 </div>
                 {% endif %}
 
+                <!-- =================Customer Development======================== -->
+                {% if can_view_customer_management %}
+                <div class="mt-2">
+
+                    <button type="button" onclick="toggleMenu('customerManagementMenu', 'customerManagementArrow')"
+                        title="Customer Management"
+                        class="nav-button flex h-10 w-full items-center justify-between rounded-lg px-3 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <img src="{% static 'icons/users.svg' %}"
+                                class="nav-icon h-[18px] w-[18px] shrink-0 brightness-0 invert" alt="">
+                            <span class="nav-text whitespace-nowrap">Customer Management</span>
+                        </div>
+
+                        <svg id="customerManagementArrow"
+                            class="nav-arrow h-4 w-4 shrink-0 text-white/40 transition-transform duration-200"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" />
+                        </svg>
+                    </button>
+                     
+                    <div id="customerManagementMenu" class="nav-submenu ml-4 hidden space-y-1 border-l border-white/10 pl-3">
+
+                    {% if can_view_customers %}
+                    <a href="{% url 'customer_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
+                    {% if request.resolver_match.url_name == 'customer_management' %} bg-[#C7A37E]/15 text-[#D8B892]
+                    {% else %}
+                  text-white/50 hover:bg-white/5 hover:text-white
+                    {% endif %}">
+                    Customers</a>
+                    {% endif %}
+
+                    {% if can_view_customer_contacts %}
+                    <a href="{% url 'customer_contact_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
+                    {% if request.resolver_match.url_name == 'customer_contact_management' %}  bg-[#C7A37E]/15 text-[#D8B892]{% else %} text-white/50 hover:bg-white/5 hover:text-white{% endif %}">
+                    Customer Contacts</a>
+{% endif %}
+{% if can_view_parent_companies %}
+<a href="{% url 'parent_company_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
+{% if request.resolver_match.url_name == 'parent_company_management' %}
+    bg-[#C7A37E]/15 text-[#D8B892]
+{% else %}
+    text-white/50 hover:bg-white/5 hover:text-white
+{% endif %}">
+    Parent Companies
+</a>
+{% endif %}
+
+
+                    </div>
+                </div>
+                {% endif %}
                 <!-- =================Test Development======================== -->
                 <div class="mt-2">
 
@@ -227,7 +278,7 @@
                         class="nav-submenu ml-4 hidden space-y-1 border-l border-white/10 pl-3">
                         <a href="#"
                             class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
-                            Test Groups
+                            Test Types
                         </a>
                         <a href="#"
                             class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
@@ -237,51 +288,8 @@
 
                 </div>
 
-                <!-- ========================Customer Management======================== -->
-                <div class="mt-2">
-
-                    <button type="button" onclick="toggleMenu('customerManagementMenu', 'customerManagementArrow')"
-                        title="Customer Management"
-                        class="nav-button flex h-10 w-full items-center justify-between rounded-lg px-3 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white">
-                        <div class="flex min-w-0 items-center gap-3">
-                            <img src="{% static 'icons/users.svg' %}"
-                                class="nav-icon h-[18px] w-[18px] shrink-0 brightness-0 invert" alt="">
-                            <span class="nav-text whitespace-nowrap">Customer Management</span>
-                        </div>
-
-                        <svg id="customerManagementArrow"
-                            class="nav-arrow h-4 w-4 shrink-0 text-white/40 transition-transform duration-200"
-                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" />
-                        </svg>
-                    </button>
-
-                    <!-- =========================Customer Management Submenu======================== -->
-                    <div id="customerManagementMenu"
-                        class="nav-submenu ml-4 hidden space-y-1 border-l border-white/10 pl-3">
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
-                            Customers
-                        </a>
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
-                            Customer Contacts
-                        </a>
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
-                            Customer Rates
-                        </a>
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
-                            Parent Companies
-                        </a>
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
-                            Customer Revenue
-                        </a>
-                    </div>
-
-                </div>
+        
+               
 
                 <!-- =======================Jobs======================== -->
                 <div class="mt-2">
@@ -319,37 +327,8 @@
 
                 </div>
 
-                <!-- =============================Testing ================================= -->
-                <div class="mt-2">
-
-                    <button type="button" onclick="toggleMenu('testingMenu', 'testingArrow')" title="Testing"
-                        class="nav-button flex h-10 w-full items-center justify-between rounded-lg px-3 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white">
-                        <div class="flex min-w-0 items-center gap-3">
-                            <img src="{% static 'icons/shield-check.svg' %}"
-                                class="nav-icon h-[18px] w-[18px] shrink-0 brightness-0 invert" alt="">
-                            <span class="nav-text whitespace-nowrap">Testing</span>
-                        </div>
-
-                        <svg id="testingArrow"
-                            class="nav-arrow h-4 w-4 shrink-0 text-white/40 transition-transform duration-200"
-                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" />
-                        </svg>
-                    </button>
-
-                    <!-- =====================================Testing Submenu======================== -->
-                    <div id="testingMenu" class="nav-submenu ml-4 hidden space-y-1 border-l border-white/10 pl-3">
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
-                            Testing Jobs
-                        </a>
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
-                            Job Cards
-                        </a>
-                    </div>
-
-                </div>
+              
+                
 
                 <!-- ===============================Reports & Analytics======================== -->
                 <div class="mt-2">
@@ -558,6 +537,20 @@
                 'lab_management',
                 'designation_management'
             ];
+            const customerManagementPages = [
+                'customer_management',
+                'customer_contact_management'
+            ];
+
+            if (customerManagementPages.includes(currentPage)) {
+                const menu = document.getElementById('customerManagementMenu');
+                const arrow = document.getElementById('customerManagementArrow');
+
+                if (menu && arrow) {
+                    menu.classList.remove('hidden');
+                    arrow.classList.add('rotate-90');
+                }
+            }
 
             if (labManagementPages.includes(currentPage)) {
                 const menu = document.getElementById('labManagementMenu');

@@ -1,5 +1,6 @@
 from django import forms
 from .models import CustomUser, Role, PagePermission, PermissionModule
+from lab.models import Lab, Designation
 
 INPUT_CLASSES = (
     "w-full px-3.5 py-2.5 "
@@ -12,7 +13,79 @@ INPUT_CLASSES = (
     "transition"
 )
 
-class UserCreateForm(forms.Form):
+DATE_INPUT = forms.DateInput(attrs={"class": INPUT_CLASSES, "type": "date"})
+
+
+class UserProfileFieldsMixin(forms.Form):
+    first_name = forms.CharField(
+        max_length=50, required=False,
+        widget=forms.TextInput(attrs={"class": INPUT_CLASSES, "placeholder": "First Name"})
+    )
+    last_name = forms.CharField(
+        max_length=50, required=False,
+        widget=forms.TextInput(attrs={"class": INPUT_CLASSES, "placeholder": "Last Name"})
+    )
+    lab = forms.ModelChoiceField(
+        queryset=Lab.objects.all(), required=False,
+        empty_label="-- Select Lab",
+        widget=forms.Select(attrs={"class": INPUT_CLASSES})
+    )
+    designation = forms.ModelChoiceField(
+        queryset=Designation.objects.all(), required=False,
+        empty_label="-- Select Designation",
+        widget=forms.Select(attrs={"class": INPUT_CLASSES})
+    )
+    gender = forms.ChoiceField(
+        choices=[('', '-- Select Gender')] + CustomUser.GENDER_CHOICES,
+        required=False, widget=forms.Select(attrs={"class": INPUT_CLASSES})
+    )
+    role_assigning_date = forms.DateField(required=False, widget=DATE_INPUT)
+    
+    cnic = forms.CharField(
+        max_length=15, required=False,
+        widget=forms.TextInput(attrs={"class": INPUT_CLASSES, "placeholder": "35202-1234567-1"})
+    )
+    phone = forms.CharField(
+        max_length=20, required=False,
+        widget=forms.TextInput(attrs={"class": INPUT_CLASSES, "placeholder": "03001234567"})
+    )
+    address = forms.CharField(
+        max_length=255, required=False,
+        widget=forms.TextInput(attrs={"class": INPUT_CLASSES, "placeholder": "Address"})
+    )
+    profile_image = forms.ImageField(
+        required=False,
+        widget=forms.ClearableFileInput(attrs={"class": INPUT_CLASSES})
+    )
+    secret_key = forms.CharField(
+        max_length=255, required=False,
+        widget=forms.TextInput(attrs={"class": INPUT_CLASSES, "placeholder": "Secret Key"})
+    )
+ 
+    exclude_user_id = None
+
+    def clean_cnic(self):
+        cnic = (self.cleaned_data.get("cnic") or "").strip()
+        if not cnic:
+            return None
+        digits = cnic.replace("-", "")
+        if not digits.isdigit() or len(digits) != 13:
+            raise forms.ValidationError("CNIC must be 13 digits (e.g. 35202-1234567-1).")
+        qs = CustomUser.objects.filter(cnic=cnic)
+        if self.exclude_user_id:
+            qs = qs.exclude(id=self.exclude_user_id)
+        if qs.exists():
+            raise forms.ValidationError("This CNIC is already registered.")
+        return cnic
+
+    def clean_phone(self):
+        phone = (self.cleaned_data.get("phone") or "").strip()
+        if phone and not phone.replace("+", "").replace("-", "").isdigit():
+            raise forms.ValidationError("Enter a valid phone number.")
+        return phone or None
+
+
+class UserCreateForm(UserProfileFieldsMixin, forms.Form):
     email = forms.EmailField(
         label="Email",
         widget=forms.EmailInput(
@@ -23,18 +96,7 @@ class UserCreateForm(forms.Form):
             }
         )
     )
-    username = forms.CharField(
-        max_length=30,
-        min_length=3,
-        label="Username",
-        widget=forms.TextInput(
-            attrs={
-                "class": INPUT_CLASSES,
-                "placeholder": "johndoe",
-                "autocomplete": "username",
-            }
-        )
-    )
+   
     password = forms.CharField(
         min_length=8,
         label="Password",
@@ -66,61 +128,23 @@ class UserCreateForm(forms.Form):
             )
         return email
 
-    def clean_username(self):
-        username = self.cleaned_data["username"].strip()
-        if not username:
-            raise forms.ValidationError(
-                "Username is required."
-            )
-        if " " in username:
-            raise forms.ValidationError(
-                "Username cannot contain spaces."
-            )
-        if not username.replace("_", "").isalnum():
-            raise forms.ValidationError(
-                "Username can only contain letters, numbers and underscores."
-            )
-        if CustomUser.objects.filter(
-            username__iexact=username
-        ).exists():
-            raise forms.ValidationError(
-                "This username is already taken."
-            )
-        return username
+
 
     def clean_password(self):
         password = self.cleaned_data["password"]
         if len(password) < 8:
-            raise forms.ValidationError(
-                "Password must be at least 8 characters long."
-            )
+            raise forms.ValidationError("Password must be at least 8 characters long.")
         if not any(char.isupper() for char in password):
-            raise forms.ValidationError(
-                "Password must contain at least one uppercase letter."
-            )
+            raise forms.ValidationError("Password must contain at least one uppercase letter.")
         if not any(char.islower() for char in password):
-            raise forms.ValidationError(
-                "Password must contain at least one lowercase letter."
-            )
+            raise forms.ValidationError("Password must contain at least one lowercase letter.")
         if not any(char.isdigit() for char in password):
-            raise forms.ValidationError(
-                "Password must contain at least one number."
-            )
+            raise forms.ValidationError("Password must contain at least one number.")
         return password
 
-class UserEditForm(forms.Form):
-    username = forms.CharField(
-        max_length=30,
-        min_length=3,
-        label="Username",
-        widget=forms.TextInput(
-            attrs={
-                "class": INPUT_CLASSES,
-                "placeholder": "johndoe",
-                "autocomplete": "username",
-            }
-        )
-    )
+
+class UserEditForm(UserProfileFieldsMixin, forms.Form):
+   
     role = forms.ModelChoiceField(
         queryset=Role.objects.all(),
         required=False,
@@ -145,38 +169,13 @@ class UserEditForm(forms.Form):
             }
         )
     )
+
     def __init__(self, *args, user_id=None, **kwargs):
-
         super().__init__(*args, **kwargs)
-
         self.user_id = user_id
+        self.exclude_user_id = user_id
 
-    def clean_username(self):
-        username = self.cleaned_data["username"].strip()
-        if not username:
-            raise forms.ValidationError(
-                "Username is required."
-            )
-        if " " in username:
-            raise forms.ValidationError(
-                "Username cannot contain spaces."
-            )
-        if not username.replace("_", "").isalnum():
-            raise forms.ValidationError(
-                "Username can only contain letters, numbers and underscores."
-            )
-        existing_user = CustomUser.objects.filter(
-            username__iexact=username
-        )
-        if self.user_id:
-            existing_user = existing_user.exclude(
-                id=self.user_id
-            )
-        if existing_user.exists():
-            raise forms.ValidationError(
-                "This username is already taken."
-            )
-        return username
+   
 
 
 class PagePermissionForm(forms.ModelForm):
@@ -184,9 +183,7 @@ class PagePermissionForm(forms.ModelForm):
         model = PagePermission
         fields = ["module", "name", "url_name", "description"]
         widgets = {
-            "module": forms.Select(attrs={
-                "class": INPUT_CLASSES
-            }),
+            "module": forms.Select(attrs={"class": INPUT_CLASSES}),
             "name": forms.TextInput(attrs={
                 "class": INPUT_CLASSES,
                 "placeholder": "e.g. Create User",
@@ -203,11 +200,9 @@ class PagePermissionForm(forms.ModelForm):
 
 
 class PermissionModuleForm(forms.ModelForm):
-
     class Meta:
         model = PermissionModule
         fields = ["name"]
-
         widgets = {
             "name": forms.TextInput(attrs={
                 "class": INPUT_CLASSES,

@@ -1,0 +1,642 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Parent Companies{% endblock %}
+{% block page_heading %}Parent Companies{% endblock %}
+
+{% block content %}
+
+<div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-semibold text-[#2B2A2E]">Parent Companies</h1>
+
+    <button type="button" onclick="openCreateParentCompanyModal()"
+        class="inline-flex items-center gap-2 rounded-xl bg-[#7C6A5B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#69594D] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]">
+        <img src="{% static 'icons/plus.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
+        Add Parent Company
+    </button>
+</div>
+
+
+<!-- =================== Search =================== -->
+
+<div class="mb-4">
+    <input type="text"
+        id="parentCompanySearch"
+        placeholder="Search parent companies"
+        class="w-full rounded-xl border border-[#E0D4C6] bg-white px-4 py-2.5 text-sm text-[#2B2A2E] placeholder:text-[#7C6A5B]/50 focus:border-[#C7A37E] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]/20">
+</div>
+
+
+<!-- =================== Parent Company List =================== -->
+
+<div class="overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-sm">
+
+    <div class="border-b border-[#E0D4C6] bg-[#F8F5F1] px-5 py-3.5">
+        <h2 class="text-sm font-semibold text-[#7C6A5B]">
+            Parent Company List
+        </h2>
+    </div>
+
+    {% if parent_companies %}
+
+    <div class="divide-y divide-[#E0D4C6]/70" id="parentCompanyTableBody">
+
+        {% for company in parent_companies %}
+
+        <div class="parent-company-row flex items-center justify-between px-5 py-4 hover:bg-[#FDFCFB]"
+            data-search="{{ company.name|lower }}">
+
+            <span class="text-sm font-medium text-[#2B2A2E]">
+                {{ company.name }}
+            </span>
+
+            <div class="flex items-center gap-1">
+
+                {% if can_edit_parent_companies %}
+                <button type="button"
+                    onclick="openEditParentCompanyModal('{{ company.id }}', '{{ company.name|escapejs }}')"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E0D4C6] bg-white transition hover:border-[#C7A37E] hover:bg-[#C7A37E]/10"
+                    title="Edit">
+
+                    <img src="{% static 'icons/pencil.svg' %}"
+                        class="h-4 w-4 opacity-70"
+                        alt="Edit">
+
+                </button>
+                {% endif %}
+
+
+                {% if can_delete_parent_companies %}
+                <form method="post"
+                    action="{% url 'parent_company_delete' company.id %}"
+                    class="inline"
+                    onsubmit="event.preventDefault(); openDeleteModal(this);">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-white transition hover:bg-red-50"
+                        title="Delete">
+
+                        <img src="{% static 'icons/trash-2.svg' %}"
+                            class="h-4 w-4 opacity-70"
+                            alt="Delete">
+
+                    </button>
+
+                </form>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="px-5 py-10 text-center">
+
+        <h3 class="text-sm font-semibold text-[#2B2A2E]">
+            No parent companies found.
+        </h3>
+
+        <button type="button"
+            onclick="openCreateParentCompanyModal()"
+            class="mt-4 rounded-xl bg-[#7C6A5B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#69594D]">
+
+            Add Parent Company
+
+        </button>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- =================== Create Parent Company Modal =================== -->
+
+<div id="createParentCompanyModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
+
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
+
+        <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
+
+            <h2 class="text-lg font-semibold text-[#2B2A2E]">
+                Add Parent Company
+            </h2>
+
+            <button type="button"
+                onclick="closeCreateParentCompanyModal()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-[#F4F0EA]">
+
+                <img src="{% static 'icons/x.svg' %}"
+                    class="h-5 w-5 opacity-70"
+                    alt="Close">
+
+            </button>
+
+        </div>
+
+
+        <form id="createParentCompanyForm"
+            method="post"
+            action="{% url 'parent_company_create' %}"
+            class="space-y-4 p-6">
+
+            {% csrf_token %}
+
+            <div>
+
+                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">
+                    Parent Company Name
+                </label>
+
+                {{ parent_company_form.name }}
+
+                <p data-form-error="create-name"
+                    class="mt-1 hidden text-xs text-red-600">
+                </p>
+
+            </div>
+
+
+            <div id="createParentCompanyGeneralError"
+                class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            </div>
+
+
+            <div class="flex justify-end gap-3 border-t border-[#E0D4C6] pt-4">
+
+                <button type="button"
+                    onclick="closeCreateParentCompanyModal()"
+                    class="rounded-xl border border-[#E0D4C6] px-4 py-2.5 text-sm font-medium text-[#7C6A5B] transition hover:bg-[#F4F0EA]">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                    class="rounded-xl bg-[#7C6A5B] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#69594D]">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =================== Edit Parent Company Modal =================== -->
+
+<div id="editParentCompanyModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
+
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
+
+        <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
+
+            <h2 class="text-lg font-semibold text-[#2B2A2E]">
+                Edit Parent Company
+            </h2>
+
+            <button type="button"
+                onclick="closeEditParentCompanyModal()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-[#F4F0EA]">
+
+                <img src="{% static 'icons/x.svg' %}"
+                    class="h-5 w-5 opacity-70"
+                    alt="Close">
+
+            </button>
+
+        </div>
+
+
+        <form id="editParentCompanyForm"
+            method="post"
+            class="space-y-4 p-6">
+
+            {% csrf_token %}
+
+            <div>
+
+                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">
+                    Parent Company Name
+                </label>
+
+                <input id="editParentCompanyName"
+                    type="text"
+                    name="name"
+                    required
+                    class="w-full px-3.5 py-2.5 border border-[#E0D4C6] rounded-xl bg-[#FDFCFB] text-sm text-[#2B2A2E] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]/30 focus:border-[#C7A37E] transition">
+
+                <p data-form-error="edit-name"
+                    class="mt-1 hidden text-xs text-red-600">
+                </p>
+
+            </div>
+
+
+            <div id="editParentCompanyGeneralError"
+                class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            </div>
+
+
+            <div class="flex justify-end gap-3 border-t border-[#E0D4C6] pt-4">
+
+                <button type="button"
+                    onclick="closeEditParentCompanyModal()"
+                    class="rounded-xl border border-[#E0D4C6] px-4 py-2.5 text-sm font-medium text-[#7C6A5B] transition hover:bg-[#F4F0EA]">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                    class="rounded-xl bg-[#7C6A5B] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#69594D]">
+
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+{% include 'includes/pagination.html' %}
+
+
+<script>
+
+    // =================== Create ===================
+
+    function openCreateParentCompanyModal() {
+
+        clearErrors(
+            "createParentCompanyGeneralError",
+            ["create-name"]
+        );
+
+        document
+            .getElementById("createParentCompanyForm")
+            .reset();
+
+        toggleModal(
+            "createParentCompanyModal",
+            true
+        );
+    }
+
+
+    function closeCreateParentCompanyModal() {
+
+        toggleModal(
+            "createParentCompanyModal",
+            false
+        );
+    }
+
+
+    // =================== Edit ===================
+
+    function openEditParentCompanyModal(id, name) {
+
+        clearErrors(
+            "editParentCompanyGeneralError",
+            ["edit-name"]
+        );
+
+        document
+            .getElementById("editParentCompanyName")
+            .value = name;
+
+        document
+            .getElementById("editParentCompanyForm")
+            .action = `/lab/parent-companies/${id}/edit/`;
+
+        toggleModal(
+            "editParentCompanyModal",
+            true
+        );
+    }
+
+
+    function closeEditParentCompanyModal() {
+
+        toggleModal(
+            "editParentCompanyModal",
+            false
+        );
+    }
+
+
+    // =================== Modal ===================
+
+    function toggleModal(id, show) {
+
+        const modal = document.getElementById(id);
+
+        if (!modal) return;
+
+        modal.classList.toggle(
+            "hidden",
+            !show
+        );
+
+        modal.classList.toggle(
+            "flex",
+            show
+        );
+
+        document.body.classList.toggle(
+            "overflow-hidden",
+            show
+        );
+    }
+
+
+    // =================== Errors ===================
+
+    function clearErrors(generalId, fieldKeys) {
+
+        fieldKeys.forEach(key => {
+
+            const el = document.querySelector(
+                `[data-form-error="${key}"]`
+            );
+
+            if (el) {
+
+                el.textContent = "";
+
+                el.classList.add("hidden");
+            }
+        });
+
+
+        const general =
+            document.getElementById(generalId);
+
+        if (general) {
+
+            general.textContent = "";
+
+            general.classList.add("hidden");
+        }
+    }
+
+
+    // =================== Modal Close ===================
+
+    [
+        "createParentCompanyModal",
+        "editParentCompanyModal"
+    ].forEach(id => {
+
+        const modal =
+            document.getElementById(id);
+
+        if (modal) {
+
+            modal.addEventListener(
+                "click",
+                e => {
+
+                    if (e.target === modal) {
+
+                        toggleModal(id, false);
+                    }
+                }
+            );
+        }
+    });
+
+
+    document.addEventListener(
+        "keydown",
+        e => {
+
+            if (e.key === "Escape") {
+
+                toggleModal(
+                    "createParentCompanyModal",
+                    false
+                );
+
+                toggleModal(
+                    "editParentCompanyModal",
+                    false
+                );
+            }
+        }
+    );
+
+
+    // =================== Create Submit ===================
+
+    document
+        .getElementById("createParentCompanyForm")
+        .addEventListener(
+            "submit",
+            function (event) {
+
+                event.preventDefault();
+
+                submitParentCompanyForm(
+                    this,
+                    "createParentCompanyGeneralError",
+                    "create-name",
+                    closeCreateParentCompanyModal
+                );
+            }
+        );
+
+
+    // =================== Edit Submit ===================
+
+    document
+        .getElementById("editParentCompanyForm")
+        .addEventListener(
+            "submit",
+            function (event) {
+
+                event.preventDefault();
+
+                submitParentCompanyForm(
+                    this,
+                    "editParentCompanyGeneralError",
+                    "edit-name",
+                    closeEditParentCompanyModal
+                );
+            }
+        );
+
+
+    // =================== AJAX Submit ===================
+
+    function submitParentCompanyForm(
+        form,
+        generalErrorId,
+        fieldKey,
+        onSuccessClose
+    ) {
+
+        clearErrors(
+            generalErrorId,
+            [fieldKey]
+        );
+
+
+        const formData =
+            new FormData(form);
+
+
+        fetch(
+            form.getAttribute("action"),
+            {
+                method: "POST",
+                body: formData,
+                headers: {
+                    "X-Requested-With":
+                        "XMLHttpRequest"
+                }
+            }
+        )
+        .then(
+            res =>
+                res.json()
+                .then(data => ({
+                    ok: res.ok,
+                    data
+                }))
+        )
+        .then(
+            ({ ok, data }) => {
+
+                if (!ok || !data.success) {
+
+                    const errors =
+                        data.errors || {};
+
+                    const generalEl =
+                        document.getElementById(
+                            generalErrorId
+                        );
+
+
+                    if (errors.name) {
+
+                        const el =
+                            document.querySelector(
+                                `[data-form-error="${fieldKey}"]`
+                            );
+
+                        if (el) {
+
+                            el.textContent =
+                                errors.name
+                                    .map(e => e.message)
+                                    .join(" ");
+
+                            el.classList.remove(
+                                "hidden"
+                            );
+                        }
+
+                    } else if (generalEl) {
+
+                        generalEl.textContent =
+                            data.message ||
+                            "Something went wrong.";
+
+                        generalEl.classList.remove(
+                            "hidden"
+                        );
+                    }
+
+                    return;
+                }
+
+
+                onSuccessClose();
+
+                window.location.reload();
+            }
+        )
+        .catch(() => {
+
+            const generalEl =
+                document.getElementById(
+                    generalErrorId
+                );
+
+            if (generalEl) {
+
+                generalEl.textContent =
+                    "Something went wrong. Please try again.";
+
+                generalEl.classList.remove(
+                    "hidden"
+                );
+            }
+        });
+    }
+
+
+    // =================== Search ===================
+
+    const parentCompanySearch =
+        document.getElementById(
+            "parentCompanySearch"
+        );
+
+
+    if (parentCompanySearch) {
+
+        parentCompanySearch.addEventListener(
+            "input",
+            function () {
+
+                const query =
+                    this.value
+                        .toLowerCase()
+                        .trim();
+
+
+                document
+                    .querySelectorAll(
+                        ".parent-company-row"
+                    )
+                    .forEach(row => {
+
+                        row.classList.toggle(
+                            "hidden",
+                            !(
+                                row.dataset.search ||
+                                ""
+                            ).includes(query)
+                        );
+                    });
+            }
+        );
+    }
+
+</script>
+
+{% endblock %}

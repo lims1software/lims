@@ -20,7 +20,7 @@
     <div class="relative max-w-md">
         <img src="{% static 'icons/search.svg' %}" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50"
             alt="">
-        <input type="text" id="userSearch" placeholder="Search by email or username..."
+        <input type="text" id="userSearch" placeholder="Search by email"
             class="w-full rounded-xl border border-[#E0D4C6] bg-[#FDFCFB] py-2.5 pl-10 pr-4 text-sm text-[#2B2A2E] placeholder:text-[#7C6A5B]/50 focus:border-[#C7A37E] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]/20">
     </div>
 </div>
@@ -30,7 +30,8 @@
             <thead>
                 <tr class="border-b border-[#E0D4C6] bg-[#F8F5F1] text-left">
                     <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">User</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Username</th>
+                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Lab</th>
+                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Designation</th>
                     <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Role</th>
                     <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Status</th>
                     <th class="px-5 py-3.5 text-right font-semibold text-[#7C6A5B]">Actions</th>
@@ -39,18 +40,36 @@
             <tbody id="usersTableBody">
                 {% for item in users_with_forms %}
                 <tr class="user-row border-b border-[#E0D4C6]/70 hover:bg-[#F8F5F1]"
-                    data-search="{{ item.user.email|lower }} {{ item.user.username|lower }}">
+                    data-search="{{ item.user.email|lower }}">
                     <td class="px-5 py-3.5">
                         <div class="flex items-center gap-3">
-                            <div
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C7A37E]/25 text-sm font-semibold text-[#7C6A5B]">
-                                {{ item.user.username|first|upper }}
+                            {% if item.user.profile_image %}
+                            <img src="{{ item.user.profile_image.url }}" alt=""
+                                class="h-9 w-9 shrink-0 rounded-full object-cover">
+                           
+                            {% endif %}
+                            <div>
+                                <span class="block font-medium text-[#2B2A2E]">{{ item.user.email }}</span>
+                                {% if item.user.first_name or item.user.last_name %}
+                                <span class="block text-xs text-[#7C6A5B]">{{ item.user.first_name }} {{ item.user.last_name }}</span>
+                                {% endif %}
                             </div>
-                            <span class="font-medium text-[#2B2A2E]">{{ item.user.email }}</span>
                         </div>
                     </td>
+                   
                     <td class="px-5 py-3.5 text-[#2B2A2E]">
-                        {{ item.user.username }}
+                        {% if item.user.lab %}
+                        {{ item.user.lab.name }}
+                        {% else %}
+                        <span class="text-[#7C6A5B]/50">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-5 py-3.5 text-[#2B2A2E]">
+                        {% if item.user.designation %}
+                        {{ item.user.designation.name }}
+                        {% else %}
+                        <span class="text-[#7C6A5B]/50">—</span>
+                        {% endif %}
                     </td>
                     <td class="px-5 py-3.5">
                         {% if item.user.role %}
@@ -105,7 +124,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="px-5 py-10 text-center text-sm text-[#7C6A5B]">
+                    <td colspan="7" class="px-5 py-10 text-center text-sm text-[#7C6A5B]">
                         No users found.
                     </td>
                 </tr>
@@ -123,7 +142,7 @@
 {% if can_create %}
 <div id="userModal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
-    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
+    <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
         <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
             <h2 class="text-lg font-semibold text-[#2B2A2E]">Add User</h2>
             <button type="button" onclick="closeUserModal()"
@@ -131,33 +150,88 @@
                 <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
             </button>
         </div>
-        <form method="post" action="{% url 'user_create' %}" data-modal-form class="space-y-4 p-6">
+        <form method="post" action="{% url 'user_create' %}" data-modal-form enctype="multipart/form-data"
+            class="space-y-4 p-6">
             {% csrf_token %}
-            <div>
-                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Email</label>
-                {{ create_form.email }}
-                <p data-form-error="email" class="mt-1 hidden text-xs text-red-500"></p>
-            </div>
-            <div>
-                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Username</label>
-                {{ create_form.username }}
-                <p data-form-error="username" class="mt-1 hidden text-xs text-red-500"></p>
-            </div>
-            <div>
-                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Password</label>
-                <div class="relative">
-                    {{ create_form.password }}
-                    <button type="button" onclick="togglePassword(this)"
-                        class="absolute right-3 top-1/2 -translate-y-1/2">
-                        <img src="{% static 'icons/eye.svg' %}" class="h-5 w-5 opacity-60" alt="Show">
-                    </button>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">First Name</label>
+                    {{ create_form.first_name }}
+                    <p data-form-error="first_name" class="mt-1 hidden text-xs text-red-500"></p>
                 </div>
-                <p data-form-error="password" class="mt-1 hidden text-xs text-red-500"></p>
-            </div>
-            <div>
-                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Role</label>
-                {{ create_form.role }}
-                <p data-form-error="role" class="mt-1 hidden text-xs text-red-500"></p>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Last Name</label>
+                    {{ create_form.last_name }}
+                    <p data-form-error="last_name" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Email</label>
+                    {{ create_form.email }}
+                    <p data-form-error="email" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Password</label>
+                    <div class="relative">
+                        {{ create_form.password }}
+                        <button type="button" onclick="togglePassword(this)"
+                            class="absolute right-3 top-1/2 -translate-y-1/2">
+                            <img src="{% static 'icons/eye.svg' %}" class="h-5 w-5 opacity-60" alt="Show">
+                        </button>
+                    </div>
+                    <p data-form-error="password" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+              
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Role</label>
+                    {{ create_form.role }}
+                    <p data-form-error="role" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Lab</label>
+                    {{ create_form.lab }}
+                    <p data-form-error="lab" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Designation</label>
+                    {{ create_form.designation }}
+                    <p data-form-error="designation" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Gender</label>
+                    {{ create_form.gender }}
+                    <p data-form-error="gender" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Role Assigning Date</label>
+                    {{ create_form.role_assigning_date }}
+                    <p data-form-error="role_assigning_date" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+               
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">CNIC</label>
+                    {{ create_form.cnic }}
+                    <p data-form-error="cnic" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Phone</label>
+                    {{ create_form.phone }}
+                    <p data-form-error="phone" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Secret Key</label>
+                    {{ create_form.secret_key }}
+                    <p data-form-error="secret_key" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Address</label>
+                    {{ create_form.address }}
+                    <p data-form-error="address" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Profile Image</label>
+                    {{ create_form.profile_image }}
+                    <p data-form-error="profile_image" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
             </div>
             <div class="flex justify-end gap-3 border-t border-[#E0D4C6] pt-4">
                 <button type="button" onclick="closeUserModal()"
@@ -179,7 +253,7 @@
 {% for item in users_with_forms %}
 <div id="editModal-{{ item.user.id }}"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
-    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
+    <div class="w-full max-w-3xl max-h-[90vh] overflow-y-auto overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
         <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
             <h2 class="text-lg font-semibold text-[#2B2A2E]">Edit User</h2>
             <button type="button" onclick="closeEditModal('editModal-{{ item.user.id }}')"
@@ -187,22 +261,85 @@
                 <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
             </button>
         </div>
-        <form method="post" action="{% url 'user_edit' item.user.id %}" data-modal-form class="space-y-4 p-6">
+        <form method="post" action="{% url 'user_edit' item.user.id %}" data-modal-form enctype="multipart/form-data"
+            class="space-y-4 p-6">
             {% csrf_token %}
-            <div>
-                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Username</label>
-                {{ item.edit_form.username }}
-                <p data-form-error="username" class="mt-1 hidden text-xs text-red-500"></p>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">First Name</label>
+                    {{ item.edit_form.first_name }}
+                    <p data-form-error="first_name" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Last Name</label>
+                    {{ item.edit_form.last_name }}
+                    <p data-form-error="last_name" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+            
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Role</label>
+                    {{ item.edit_form.role }}
+                    <p data-form-error="role" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Lab</label>
+                    {{ item.edit_form.lab }}
+                    <p data-form-error="lab" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Designation</label>
+                    {{ item.edit_form.designation }}
+                    <p data-form-error="designation" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Gender</label>
+                    {{ item.edit_form.gender }}
+                    <p data-form-error="gender" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Role Assigning Date</label>
+                    {{ item.edit_form.role_assigning_date }}
+                    <p data-form-error="role_assigning_date" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">CNIC</label>
+                    {{ item.edit_form.cnic }}
+                    <p data-form-error="cnic" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Phone</label>
+                    {{ item.edit_form.phone }}
+                    <p data-form-error="phone" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Secret Key</label>
+                    {{ item.edit_form.secret_key }}
+                    <p data-form-error="secret_key" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Address</label>
+                    {{ item.edit_form.address }}
+                    <p data-form-error="address" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Profile Image</label>
+                    {% if item.user.profile_image %}
+                    <div class="mb-2 flex items-center gap-2">
+                        <img src="{{ item.user.profile_image.url }}" alt=""
+                            class="h-10 w-10 rounded-full object-cover">
+                        <span class="text-xs text-[#7C6A5B]">Current image — choose a new file to replace it</span>
+                    </div>
+                    {% endif %}
+                    {{ item.edit_form.profile_image }}
+                    <p data-form-error="profile_image" class="mt-1 hidden text-xs text-red-500"></p>
+                </div>
+                <label
+                    class="sm:col-span-2 flex cursor-pointer items-center gap-3 rounded-xl border border-[#E0D4C6] bg-[#F8F5F1] p-3">
+                    {{ item.edit_form.is_active }}
+                    <span class="text-sm font-medium text-[#2B2A2E]">Active account</span>
+                </label>
             </div>
-            <div>
-                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Role</label>
-                {{ item.edit_form.role }}
-                <p data-form-error="role" class="mt-1 hidden text-xs text-red-500"></p>
-            </div>
-            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E0D4C6] bg-[#F8F5F1] p-3">
-                {{ item.edit_form.is_active }}
-                <span class="text-sm font-medium text-[#2B2A2E]">Active account</span>
-            </label>
             <div class="flex justify-end gap-3 border-t border-[#E0D4C6] pt-4">
                 <button type="button" onclick="closeEditModal('editModal-{{ item.user.id }}')"
                     class="rounded-xl border border-[#E0D4C6] px-4 py-2.5 text-sm font-medium text-[#7C6A5B] hover:bg-[#F4F0EA]">

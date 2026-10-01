@@ -8,6 +8,19 @@ from .views import (
     designation_create,
     designation_edit,
     designation_delete,
+    customer_management,
+    customer_edit,
+    customer_create,
+    customer_delete,
+    customer_contact_management,
+    customer_contact_create,
+    customer_contact_delete,
+    customer_contact_edit,
+    parent_company_management,
+    parent_company_create,
+    parent_company_edit,
+    parent_company_delete,
+    
 )
 
 urlpatterns = [
@@ -20,4 +33,16 @@ urlpatterns = [
     path('designations/create/', designation_create, name='designation_create'),
     path('designations/edit/<int:designation_id>/', designation_edit, name='designation_edit'),
     path('designations/delete/<int:designation_id>/', designation_delete, name='designation_delete'),
+    path('customer-management/',customer_management,name='customer_management'),
+    path('customer-management/create/',customer_create,name='customer_create'),
+    path('customer-management/<int:pk>/edit/',customer_edit,name='customer_edit'),
+    path('customer-management/<int:pk>/delete/',customer_delete,name='customer_delete'),
+    path('customer-contacts/', customer_contact_management, name='customer_contact_management'),
+    path('customer-contacts/create/', customer_contact_create, name='customer_contact_create'),
+    path('customer-contacts/<int:pk>/edit/', customer_contact_edit, name='customer_contact_edit'),
+    path('customer-contacts/<int:pk>/delete/', customer_contact_delete, name='customer_contact_delete'),
+    path('parent-companies/', parent_company_management, name='parent_company_management'),
+    path('parent-companies/create/', parent_company_create, name='parent_company_create'),
+    path('parent-companies/<int:pk>/edit/', parent_company_edit, name='parent_company_edit'),
+    path('parent-companies/<int:pk>/delete/', parent_company_delete, name='parent_company_delete'),
 ]

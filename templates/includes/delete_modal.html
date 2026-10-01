@@ -45,7 +45,7 @@
                         Are you sure?
                     </h3>
                     <p class="mt-1 text-sm text-[#7C6A5B]">
-                        This action cannot be undone.
+                        You cannot undone this action.
                     </p>
                 </div>
             </div>
@@ -53,15 +53,13 @@
         <div
             class="flex justify-end gap-3
                    border-t border-[#E0D4C6]
-                   bg-[#F8F5F1] px-6 py-4"
-        >
+                   bg-[#F8F5F1] px-6 py-4">
             <button
                 type="button"
                 onclick="closeDeleteModal()"
                 class="rounded-xl border border-[#E0D4C6]
                        bg-white px-4 py-2.5 text-sm font-medium
-                       text-[#7C6A5B] hover:bg-[#F4F0EA]"
-            >
+                       text-[#7C6A5B] hover:bg-[#F4F0EA]">
                 Cancel
             </button>
             <button
@@ -69,8 +67,7 @@
                 id="confirmDeleteButton"
                 class="rounded-xl bg-red-600 px-5 py-2.5
                        text-sm font-medium text-white
-                       hover:bg-red-700"
-            >
+                       hover:bg-red-700">
                 Delete
             </button>
         </div>
@@ -94,47 +91,31 @@ function closeDeleteModal() {
     modal.classList.add("hidden");
     modal.classList.remove("flex");
     document.body.classList.remove("overflow-hidden");
-    deleteForm = null;
-}
+    deleteForm = null;}
 const confirmDeleteButton =
     document.getElementById("confirmDeleteButton");
 if (confirmDeleteButton) {
     confirmDeleteButton.addEventListener("click", function () {
         if (!deleteForm) return;
-        deleteForm.submit();
-    });
-}
+        deleteForm.submit();});}
 const deleteConfirmModal =
     document.getElementById("deleteConfirmModal");
 if (deleteConfirmModal) {
-
     deleteConfirmModal.addEventListener("click", function (event) {
-
         if (event.target === deleteConfirmModal) {
-
             closeDeleteModal();
-
         }
-
     });
-
 }
-
-
 document.addEventListener("keydown", function (event) {
-
     if (event.key !== "Escape") return;
-
     const modal =
         document.getElementById("deleteConfirmModal");
-
     if (
         modal &&
         !modal.classList.contains("hidden")
     ) {
-
         closeDeleteModal();
-
     }
 
 });

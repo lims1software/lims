@@ -5,9 +5,6 @@ from accounts.decorators import role_required
 from ..models import Lab, Designation
 from ..forms import LabForm, DesignationForm
 
-
-# =============================== Lab ===============================
-
 @login_required
 @role_required('lab_view')
 def lab_management(request):

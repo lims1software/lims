@@ -63,7 +63,6 @@
                 <form method="post" action="{% url 'role_delete' role.id %}" class="inline"
                     onsubmit="event.preventDefault(); openDeleteModal(this);">
                     {% csrf_token %}
-
                     <button type="submit" class="inline-flex h-9 w-9 items-center justify-center
                rounded-lg border border-red-100 bg-white
                transition hover:bg-red-50" title="Delete">

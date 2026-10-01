@@ -259,7 +259,7 @@ def permission_delete(request, permission_id):
 @login_required
 @role_required('user_view')
 def user_list(request):
-    users = CustomUser.objects.select_related('role').all()
+    users = CustomUser.objects.select_related('role', 'lab', 'designation').all()
     paginator = Paginator(users, 10)
     page_obj = paginator.get_page(request.GET.get('page'))
     create_form = UserCreateForm()
@@ -271,24 +271,27 @@ def user_list(request):
         can_delete = True
     else:
         role = request.user.role
-        can_create = PagePermission.objects.filter(
-            roles=role,
-            url_name='user_create'
-        ).exists()
-        can_edit = PagePermission.objects.filter(
-            roles=role,
-            url_name='user_edit'
-        ).exists()
-        can_delete = PagePermission.objects.filter(
-            roles=role,
-            url_name='user_delete'
-        ).exists()
+        can_create = PagePermission.objects.filter(roles=role, url_name='user_create').exists()
+        can_edit = PagePermission.objects.filter(roles=role, url_name='user_edit').exists()
+        can_delete = PagePermission.objects.filter(roles=role, url_name='user_delete').exists()
+
     for user in page_obj:
         edit_form = UserEditForm(
             initial={
-                'username': user.username,
+                
                 'role': user.role,
                 'is_active': user.is_active,
+                'first_name': user.first_name,
+                'last_name': user.last_name,
+                'lab': user.lab,
+                'designation': user.designation,
+                'gender': user.gender,
+                'role_assigning_date': user.role_assigning_date,
+                
+                'cnic': user.cnic,
+                'phone': user.phone,
+                'address': user.address,
+                'secret_key': user.secret_key,
             },
             user_id=user.id
         )
@@ -301,57 +304,61 @@ def user_list(request):
     query_params.pop('page', None)
 
     return render(request, 'accounts/user_list.html', {
-    'users': users,
-    'create_form': create_form,
-    'users_with_forms': users_with_forms,
-    'can_create': can_create,
-    'can_edit': can_edit,
-    'can_delete': can_delete,
-    'page_obj': page_obj,
-    'query_params': query_params.urlencode(),
-})
+        'users': users,
+        'create_form': create_form,
+        'users_with_forms': users_with_forms,
+        'can_create': can_create,
+        'can_edit': can_edit,
+        'can_delete': can_delete,
+        'page_obj': page_obj,
+        'query_params': query_params.urlencode(),
+    })
+
 
 @login_required
 @role_required('user_create')
 def user_create(request):
     if request.method != 'POST':
         return redirect('user_list')
-    form = UserCreateForm(request.POST)
+    form = UserCreateForm(request.POST, request.FILES)
     if not form.is_valid():
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return JsonResponse({
                 'success': False,
                 'errors': form.errors.get_json_data(),
             }, status=400)
-        return render(request, 'accounts/user_create.html', {
-            'form': form
-        })
+        return render(request, 'accounts/user_create.html', {'form': form})
+
     CustomUser.objects.create_user(
         email=form.cleaned_data['email'],
-        username=form.cleaned_data['username'],
         password=form.cleaned_data['password'],
-        role=form.cleaned_data['role']
+        role=form.cleaned_data['role'],
+        first_name=form.cleaned_data['first_name'],
+        last_name=form.cleaned_data['last_name'],
+        lab=form.cleaned_data['lab'],
+        designation=form.cleaned_data['designation'],
+        gender=form.cleaned_data['gender'] or None,
+        role_assigning_date=form.cleaned_data['role_assigning_date'],
+        
+        cnic=form.cleaned_data['cnic'],
+        phone=form.cleaned_data['phone'],
+        address=form.cleaned_data['address'],
+        profile_image=form.cleaned_data['profile_image'],
+        secret_key=form.cleaned_data['secret_key'],
     )
+
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return JsonResponse({
-            'success': True,
-            'redirect': reverse('user_list'),
-        })
+        return JsonResponse({'success': True, 'redirect': reverse('user_list')})
     return redirect('user_list')
+
 
 @login_required
 @role_required('user_edit')
 def user_edit(request, user_id):
-    user_obj = get_object_or_404(
-        CustomUser,
-        id=user_id
-    )
+    user_obj = get_object_or_404(CustomUser, id=user_id)
     if request.method != 'POST':
         return redirect('user_list')
-    form = UserEditForm(
-        request.POST,
-        user_id=user_obj.id
-    )
+    form = UserEditForm(request.POST, request.FILES, user_id=user_obj.id)
     if not form.is_valid():
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return JsonResponse({
@@ -359,17 +366,22 @@ def user_edit(request, user_id):
                 'errors': form.errors.get_json_data(),
             }, status=400)
         return redirect('user_list')
-    user_obj.username = form.cleaned_data['username']
+
+    for field in ['first_name', 'last_name', 'lab', 'designation', 'gender',
+                  'role_assigning_date',  'cnic', 'phone', 'address', 'secret_key']:
+        setattr(user_obj, field, form.cleaned_data[field])
+
+    if form.cleaned_data.get('profile_image'):
+        user_obj.profile_image = form.cleaned_data['profile_image']
+
+    
     user_obj.role = form.cleaned_data['role']
     user_obj.is_active = form.cleaned_data['is_active']
     user_obj.save()
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return JsonResponse({
-            'success': True,
-            'redirect': reverse('user_list'),
-        })
-    return redirect('user_list')
 
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'success': True, 'redirect': reverse('user_list')})
+    return redirect('user_list')
 
 @login_required
 @role_required('user_delete')
@@ -475,7 +487,7 @@ def module_delete(request, module_id):
         module.delete()
     return redirect('module_management')
 
-SENSITIVE_FIELDS = {'password'}
+SENSITIVE_FIELDS = {'password', 'secret_key'}
 @login_required
 @role_required('audit_log_view')
 def audit_log_view(request):

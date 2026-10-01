@@ -31,19 +31,25 @@
             data-search="{{ designation.name|lower }}">
             <span class="text-sm font-medium text-[#2B2A2E]">{{ designation.name }}</span>
             <div class="flex items-center gap-1">
+                
+                {% if can_edit_designations %}
                 <button type="button" onclick="openEditDesignationModal('{{ designation.id }}', '{{ designation.name|escapejs }}')"
                     class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E0D4C6] bg-white transition hover:border-[#C7A37E] hover:bg-[#C7A37E]/10"
                     title="Edit">
                     <img src="{% static 'icons/pencil.svg' %}" class="h-4 w-4 opacity-70" alt="Edit">
                 </button>
+                 {% endif %}
                 <form method="post" action="{% url 'designation_delete' designation.id %}" class="inline"
                     onsubmit="event.preventDefault(); openDeleteModal(this);">
                     {% csrf_token %}
+                    
+                    {% if can_delete_designations %}
                     <button type="submit"
                         class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-white transition hover:bg-red-50"
                         title="Delete">
                         <img src="{% static 'icons/trash-2.svg' %}" class="h-4 w-4 opacity-70" alt="Delete">
                     </button>
+                    {% endif %}
                 </form>
             </div>
         </div>
