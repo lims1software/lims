@@ -1,7 +1,7 @@
 {% if page_obj.has_other_pages %}
-<div class="flex items-center justify-between border-t border-[#E0D4C6] px-6 py-4">
+<div class="flex items-center justify-between border-t border-brand-light px-6 py-4">
 
-    <p class="text-sm text-[#7C6A5B]">
+    <p class="text-sm text-brand-mid">
         Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
     </p>
 
@@ -10,8 +10,8 @@
         {% if page_obj.has_previous %}
             <a
                 href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ page_obj.previous_page_number }}"
-                class="rounded-lg border border-[#E0D4C6] bg-white px-3 py-2
-                       text-sm text-[#7C6A5B] hover:bg-[#F8F5F1]"
+                class="rounded-lg border border-brand-light bg-white px-3 py-2
+                       text-sm text-brand-mid hover:bg-brand-soft"
             >
                 Previous
             </a>
@@ -20,7 +20,7 @@
         {% for num in page_obj.paginator.page_range %}
             {% if num == page_obj.number %}
                 <span
-                    class="rounded-lg bg-[#7C6A5B] px-3 py-2
+                    class="rounded-lg bg-brand-mid px-3 py-2
                            text-sm font-medium text-white"
                 >
                     {{ num }}
@@ -28,8 +28,8 @@
             {% else %}
                 <a
                     href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ num }}"
-                    class="rounded-lg border border-[#E0D4C6] bg-white px-3 py-2
-                           text-sm text-[#7C6A5B] hover:bg-[#F8F5F1]"
+                    class="rounded-lg border border-brand-light bg-white px-3 py-2
+                           text-sm text-brand-mid hover:bg-brand-soft"
                 >
                     {{ num }}
                 </a>
@@ -39,8 +39,8 @@
         {% if page_obj.has_next %}
             <a
                 href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ page_obj.next_page_number }}"
-                class="rounded-lg border border-[#E0D4C6] bg-white px-3 py-2
-                       text-sm text-[#7C6A5B] hover:bg-[#F8F5F1]"
+                class="rounded-lg border border-brand-light bg-white px-3 py-2
+                       text-sm text-brand-mid hover:bg-brand-soft"
             >
                 Next
             </a>

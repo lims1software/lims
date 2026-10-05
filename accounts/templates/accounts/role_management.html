@@ -6,13 +6,13 @@
 
 <!-- ===============================Roles Management======================== -->
 <div class="mb-6 flex items-center justify-between">
-    <h1 class="text-2xl font-semibold text-[#2B2A2E]">
+    <h1 class="text-2xl font-semibold text-brand-darkest">
         Roles
     </h1>
     {% if can_create %}
     <!-- ============================Create Role Button======================== -->
     <button type="button" onclick="openCreateRoleModal()"
-        class="inline-flex items-center gap-2 rounded-xl bg-[#7C6A5B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#69594D] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]">
+        class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent">
         <img src="{% static 'icons/key-round.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
         Create Role
     </button>
@@ -20,26 +20,26 @@
 </div>
 
 <!-- ===============================Roles List======================== -->
-<div class="overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-sm">
-    <div class="border-b border-[#E0D4C6] bg-[#F8F5F1] px-5 py-3.5">
-        <h2 class="text-sm font-semibold text-[#7C6A5B]">
+<div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+    <div class="border-b border-brand-light bg-brand-soft px-5 py-3.5">
+        <h2 class="text-sm font-semibold text-brand-mid">
             Existing Roles
         </h2>
     </div>
     {% if roles %}
-    <div class="divide-y divide-[#E0D4C6]/70">
+    <div class="divide-y divide-brand-light/70">
         {% for role in page_obj %}
-        <div class="flex items-center justify-between px-5 py-4 transition hover:bg-[#F8F5F1]">
+        <div class="flex items-center justify-between px-5 py-4 transition hover:bg-brand-soft">
             <div class="flex min-w-0 items-center gap-3">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C7A37E]/25">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-accent/25">
                     <img src="{% static 'icons/shield-check.svg' %}" class="h-4 w-4" alt="">
                 </div>
                 <div class="min-w-0">
-                    <h3 class="text-sm font-medium text-[#2B2A2E]">
+                    <h3 class="text-sm font-medium text-brand-darkest">
                         {{ role.name }}
                     </h3>
                     {% if role.description %}
-                    <p class="mt-0.5 truncate text-xs text-[#7C6A5B]">
+                    <p class="mt-0.5 truncate text-xs text-brand-mid">
                         {{ role.description }}
                     </p>
                     {% endif %}
@@ -53,7 +53,7 @@
                         '{{ role.name|escapejs }}',
                         '{{ role.description|default:''|escapejs }}'
                     )"
-                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E0D4C6] bg-white transition hover:border-[#C7A37E] hover:bg-[#C7A37E]/10"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white transition hover:border-brand-accent hover:bg-brand-accent/10"
                     title="Edit">
                     <img src="{% static 'icons/pencil.svg' %}" class="h-4 w-4 opacity-70" alt="Edit">
                 </button>
@@ -80,17 +80,17 @@
     {% else %}
     <!-- ================================No Roles Found Message======================== -->
     <div class="px-5 py-10 text-center">
-        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#C7A37E]/20">
+        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-brand-accent/20">
             <img src="{% static 'icons/shield-check.svg' %}" class="h-5 w-5" alt="">
         </div>
 
-        <h3 class="mt-3 text-sm font-semibold text-[#2B2A2E]">
+        <h3 class="mt-3 text-sm font-semibold text-brand-darkest">
             No roles found.
         </h3>
 
         {% if can_create %}
         <button type="button" onclick="openCreateRoleModal()"
-            class="mt-4 rounded-xl bg-[#7C6A5B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#69594D]">
+            class="mt-4 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
             Create Role
         </button>
         {% endif %}
@@ -102,40 +102,40 @@
 <!-- ==========================Create Role Modals======================== -->
 {% if can_create %}
 <div id="createRoleModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
-    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
-        <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
-            <h2 class="text-lg font-semibold text-[#2B2A2E]">
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">
                 Create Role
             </h2>
             <button type="button" onclick="closeCreateRoleModal()"
-                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-[#F4F0EA]">
+                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-brand-pale">
                 <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
             </button>
         </div>
         <form method="post" class="space-y-4 p-6">
             {% csrf_token %}
             <div>
-                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">
                     Role Name
                 </label>
                 <input type="text" name="name" required placeholder="e.g. Manager"
-                    class="w-full rounded-xl border border-[#E0D4C6] bg-[#FDFCFB] px-3.5 py-2.5 text-sm text-[#2B2A2E] placeholder:text-[#7C6A5B]/50 focus:border-[#C7A37E] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]/20">
+                    class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest placeholder:text-brand-mid/50 focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
             </div>
             <div>
-                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">
                     Description
                 </label>
                 <input type="text" name="description" placeholder="What can this role do?"
-                    class="w-full rounded-xl border border-[#E0D4C6] bg-[#FDFCFB] px-3.5 py-2.5 text-sm text-[#2B2A2E] placeholder:text-[#7C6A5B]/50 focus:border-[#C7A37E] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]/20">
+                    class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest placeholder:text-brand-mid/50 focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
             </div>
-            <div class="flex justify-end gap-3 border-t border-[#E0D4C6] pt-4">
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
                 <button type="button" onclick="closeCreateRoleModal()"
-                    class="rounded-xl border border-[#E0D4C6] px-4 py-2.5 text-sm font-medium text-[#7C6A5B] transition hover:bg-[#F4F0EA]">
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid transition hover:bg-brand-pale">
                     Cancel
                 </button>
                 <button type="submit"
-                    class="rounded-xl bg-[#7C6A5B] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#69594D]">
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
                     Create Role
                 </button>
             </div>
@@ -146,40 +146,40 @@
 {% if can_edit %}
 <!-- ========================Edit Role Modal========================  -->
 <div id="editRoleModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
-    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
-        <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
-            <h2 class="text-lg font-semibold text-[#2B2A2E]">
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">
                 Edit Role
             </h2>
             <button type="button" onclick="closeEditRoleModal()"
-                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-[#F4F0EA]">
+                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-brand-pale">
                 <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
             </button>
         </div>
         <form id="editRoleForm" method="post" class="space-y-4 p-6">
             {% csrf_token %}
             <div>
-                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">
                     Role Name
                 </label>
                 <input id="editRoleName" type="text" name="name" required
-                    class="w-full rounded-xl border border-[#E0D4C6] bg-[#FDFCFB] px-3.5 py-2.5 text-sm text-[#2B2A2E] focus:border-[#C7A37E] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]/20">
+                    class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
             </div>
             <div>
-                <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">
                     Description
                 </label>
                 <input id="editRoleDescription" type="text" name="description"
-                    class="w-full rounded-xl border border-[#E0D4C6] bg-[#FDFCFB] px-3.5 py-2.5 text-sm text-[#2B2A2E] focus:border-[#C7A37E] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]/20">
+                    class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
             </div>
-            <div class="flex justify-end gap-3 border-t border-[#E0D4C6] pt-4">
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
                 <button type="button" onclick="closeEditRoleModal()"
-                    class="rounded-xl border border-[#E0D4C6] px-4 py-2.5 text-sm font-medium text-[#7C6A5B] transition hover:bg-[#F4F0EA]">
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid transition hover:bg-brand-pale">
                     Cancel
                 </button>
                 <button type="submit"
-                    class="rounded-xl bg-[#7C6A5B] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#69594D]">
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
                     Save Changes
                 </button>
             </div>

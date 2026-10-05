@@ -6,17 +6,17 @@
 
 <!-- =============================== Audit Log =============================== -->
 <div class="mb-6 flex items-center justify-between">
-    <h1 class="text-2xl font-semibold text-[#2B2A2E]">
+    <h1 class="text-2xl font-semibold text-brand-darkest">
         Audit Log
     </h1>
 </div>
 
 <!-- =============================== Filter =============================== -->
-<div class="mb-4 rounded-2xl border border-[#E0D4C6] bg-white p-3 shadow-sm">
+<div class="mb-4 rounded-2xl border border-brand-light bg-white p-3 shadow-sm">
     <form method="get" class="flex items-center gap-3">
         <select name="action" onchange="this.form.submit()"
-            class="rounded-xl border border-[#E0D4C6] bg-[#FDFCFB] px-3.5 py-2.5 text-sm text-[#2B2A2E]
-                   transition focus:border-[#C7A37E] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]/30">
+            class="rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest
+                   transition focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/30">
             <option value="">All Actions</option>
             {% for value, label in action_choices %}
             <option value="{{ value }}" {% if selected_action == value|stringformat:"s" %}selected{% endif %}>
@@ -28,13 +28,13 @@
 </div>
 
 <!-- =============================== Logs Table =============================== -->
-<div class="overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-sm">
+<div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
 
-    <div class="flex items-center justify-between border-b border-[#E0D4C6] bg-[#F8F5F1] px-5 py-3.5">
-        <h2 class="text-sm font-semibold text-[#7C6A5B]">
+    <div class="flex items-center justify-between border-b border-brand-light bg-brand-soft px-5 py-3.5">
+        <h2 class="text-sm font-semibold text-brand-mid">
             System Activity
         </h2>
-        <span class="rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-[#7C6A5B]">
+        <span class="rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-brand-mid">
             {{ page_obj.paginator.count }} entries
         </span>
     </div>
@@ -42,21 +42,21 @@
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead>
-                <tr class="border-b border-[#E0D4C6] bg-[#F8F5F1] text-left">
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Timestamp</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">User</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Action</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Object</th>
-                    <th class="px-5 py-3.5 text-right font-semibold text-[#7C6A5B]">Changes</th>
+                <tr class="border-b border-brand-light bg-brand-soft text-left">
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Timestamp</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">User</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Action</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Object</th>
+                    <th class="px-5 py-3.5 text-right font-semibold text-brand-mid">Changes</th>
                 </tr>
             </thead>
             <tbody>
                 {% for log in page_obj %}
-                <tr class="border-b border-[#E0D4C6]/70 transition hover:bg-[#FDFCFB]">
-                    <td class="px-5 py-3.5 text-[#2B2A2E]">
+                <tr class="border-b border-brand-light/70 transition hover:bg-brand-white">
+                    <td class="px-5 py-3.5 text-brand-darkest">
                         {{ log.timestamp|date:"d M Y, H:i" }}
                     </td>
-                    <td class="px-5 py-3.5 text-[#2B2A2E]">
+                    <td class="px-5 py-3.5 text-brand-darkest">
                         {{ log.actor|default:"System" }}
                     </td>
                     <td class="px-5 py-3.5">
@@ -65,7 +65,7 @@
                             {{ log.get_action_display }}
                         </span>
                         {% elif log.action == 1 %}
-                        <span class="inline-flex rounded-full bg-[#C7A37E]/20 px-2.5 py-1 text-xs font-medium text-[#7C6A5B]">
+                        <span class="inline-flex rounded-full bg-brand-accent/20 px-2.5 py-1 text-xs font-medium text-brand-mid">
                             {{ log.get_action_display }}
                         </span>
                         {% elif log.action == 2 %}
@@ -73,38 +73,38 @@
                             {{ log.get_action_display }}
                         </span>
                         {% else %}
-                        <span class="inline-flex rounded-full bg-[#F4F0EA] px-2.5 py-1 text-xs font-medium text-[#7C6A5B]">
+                        <span class="inline-flex rounded-full bg-brand-pale px-2.5 py-1 text-xs font-medium text-brand-mid">
                             {{ log.get_action_display }}
                         </span>
                         {% endif %}
                     </td>
-                    <td class="px-5 py-3.5 text-[#2B2A2E]">
-                        <span class="text-[#7C6A5B]">{{ log.content_type.model|title }}</span>
+                    <td class="px-5 py-3.5 text-brand-darkest">
+                        <span class="text-brand-mid">{{ log.content_type.model|title }}</span>
                          {{ log.object_repr }}
                     </td>
                     <td class="px-5 py-3.5 text-right">
                         {% if log.parsed_changes %}
                         {{ log.parsed_changes|json_script:log.changes_element_id }}
                         <button type="button" class="view-changes-button inline-flex items-center gap-1.5 rounded-lg
-                                   border border-[#E0D4C6] px-3 py-1.5 text-xs font-medium text-[#7C6A5B]
-                                   transition hover:border-[#C7A37E] hover:bg-[#C7A37E]/10"
+                                   border border-brand-light px-3 py-1.5 text-xs font-medium text-brand-mid
+                                   transition hover:border-brand-accent hover:bg-brand-accent/10"
                             data-target="{{ log.changes_element_id }}"
                             data-object="{{ log.content_type.model|title }}  {{ log.object_repr }}">
                             <img src="{% static 'icons/pencil.svg' %}" class="h-3.5 w-3.5 opacity-70" alt="">
                             View
                         </button>
                         {% else %}
-                        <span class="text-xs text-[#7C6A5B]"></span>
+                        <span class="text-xs text-brand-mid"></span>
                         {% endif %}
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
                     <td colspan="5" class="px-5 py-12 text-center">
-                        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#C7A37E]/20">
+                        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-brand-accent/20">
                             <img src="{% static 'icons/shield-check.svg' %}" class="h-5 w-5" alt="">
                         </div>
-                        <h3 class="mt-3 text-sm font-semibold text-[#2B2A2E]">
+                        <h3 class="mt-3 text-sm font-semibold text-brand-darkest">
                             No logs found.
                         </h3>
                     </td>
@@ -120,18 +120,18 @@
 
 <!-- =============================== Changes Detail Modal =============================== -->
 <div id="changesModal" class="fixed inset-0 z-50 hidden items-center justify-center
-           bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
-    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
+           bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
 
-        <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
             <div>
-                <h2 class="text-lg font-semibold text-[#2B2A2E]">
+                <h2 class="text-lg font-semibold text-brand-darkest">
                     Change Details
                 </h2>
-                <p id="changesModalSubtitle" class="mt-0.5 text-xs text-[#7C6A5B]"></p>
+                <p id="changesModalSubtitle" class="mt-0.5 text-xs text-brand-mid"></p>
             </div>
             <button type="button" id="closeChangesModal"
-                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-[#F4F0EA]">
+                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-brand-pale">
                 <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
             </button>
         </div>
@@ -140,10 +140,10 @@
             <!-- JS se fill hoga -->
         </div>
 
-        <div class="flex justify-end border-t border-[#E0D4C6] px-6 py-4">
+        <div class="flex justify-end border-t border-brand-light px-6 py-4">
             <button type="button" onclick="closeChangesModal()"
-                class="rounded-xl border border-[#E0D4C6] px-4 py-2.5 text-sm font-medium
-                       text-[#7C6A5B] transition hover:bg-[#F4F0EA]">
+                class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium
+                       text-brand-mid transition hover:bg-brand-pale">
                 Close
             </button>
         </div>
@@ -166,17 +166,17 @@
 
         if (!changes || changes.length === 0) {
             changesModalBody.innerHTML =
-                '<p class="text-sm text-[#7C6A5B]">No field-level changes recorded.</p>';
+                '<p class="text-sm text-brand-mid">No field-level changes recorded.</p>';
         } else {
             changes.forEach(function (change) {
                 const row = document.createElement("div");
                 row.className =
-                    "rounded-xl border border-[#E0D4C6] bg-[#FDFCFB] p-3";
+                    "rounded-xl border border-brand-light bg-brand-white p-3";
                 row.innerHTML = `
-                    <p class="text-xs font-semibold text-[#2B2A2E]">${change.field}</p>
+                    <p class="text-xs font-semibold text-brand-darkest">${change.field}</p>
                     <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
                         <span class="rounded-md bg-red-50 px-2 py-1 text-red-600">${change.old}</span>
-                        <span class="text-[#7C6A5B]">&rarr;</span>
+                        <span class="text-brand-mid">&rarr;</span>
                         <span class="rounded-md bg-emerald-50 px-2 py-1 text-emerald-700">${change.new}</span>
                     </div>
                 `;

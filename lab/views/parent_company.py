@@ -16,12 +16,26 @@ def parent_company_management(request):
     parent_companies = ParentCompany.objects.order_by('name')
     form = ParentCompanyForm()
 
+    user = request.user
+    if user.is_superuser:
+        can_edit   = True
+        can_delete = True
+    elif user.role:
+        perms = user.role.page_permissions.values_list('url_name', flat=True)
+        can_edit   = 'parent_company_edit'   in perms
+        can_delete = 'parent_company_delete' in perms
+    else:
+        can_edit   = False
+        can_delete = False
+
     return render(
         request,
         'lab/customer_management/parent_company_management.html',
         {
             'parent_companies': parent_companies,
             'parent_company_form': form,
+            'can_edit_parent_companies':   can_edit,
+            'can_delete_parent_companies': can_delete,
         }
     )
 

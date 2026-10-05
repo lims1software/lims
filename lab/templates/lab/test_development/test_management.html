@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Tests{% endblock %}
+{% block page_heading %}Tests{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js@10.2.0/public/assets/styles/choices.min.css">
+<style>
+    .tox-tinymce-aux { z-index: 100000 !important; }
+    .choices { margin-bottom: 0; }
+    .choices__inner { border-radius: 0.75rem; border-color: #E0D4C6; background: #FDFCFB; min-height: 44px; font-size: 0.875rem; }
+    .choices__list--dropdown { z-index: 60; }
+    .choices__list--multiple .choices__item { background: #7C6A5B; border-color: #69594D; }
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-semibold text-brand-darkest">Tests</h1>
+    {% if can_create_tests %}
+    <button type="button" onclick="openCreateTestModal()"
+        class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
+        <img src="{% static 'icons/plus.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
+        Add Test
+    </button>
+    {% endif %}
+</div>
+
+{% if messages %}
+{% for m in messages %}
+<div class="mb-4 rounded-xl border border-brand-light bg-white px-4 py-3 text-sm text-brand-darkest">{{ m }}</div>
+{% endfor %}
+{% endif %}
+
+<form method="get" class="mb-4 flex gap-3">
+    <select name="test_type" onchange="this.form.submit()"
+        class="rounded-xl border border-brand-light bg-white px-4 py-2.5 text-sm">
+        <option value="">All Test Types</option>
+        {% for t in test_types %}
+        <option value="{{ t.id }}" {% if type_id == t.id|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
+        {% endfor %}
+    </select>
+    <input type="text" name="q" value="{{ q }}" placeholder="Search tests (Enter dabayein)"
+        class="w-full rounded-xl border border-brand-light bg-white px-4 py-2.5 text-sm focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
+</form>
+
+<div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+    <table class="w-full text-left text-sm">
+        <thead class="border-b border-brand-light bg-brand-soft text-brand-mid">
+            <tr>
+                <th class="px-5 py-3">ID</th>
+                <th class="px-5 py-3">Test Type</th>
+                <th class="px-5 py-3">Test Title</th>
+                <th class="px-5 py-3">Description</th>
+                <th class="px-5 py-3">Numerical Notation</th>
+                <th class="px-5 py-3">Lab</th>
+                <th class="px-5 py-3">PKR</th>
+                <th class="px-5 py-3 text-right">Action</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-brand-light/70">
+            {% for t in page_obj %}
+            <tr class="hover:bg-brand-white">
+                <td class="px-5 py-3">{{ t.id }}</td>
+                <td class="px-5 py-3">{{ t.test_type.name }}</td>
+                <td class="px-5 py-3 font-medium">{{ t.test_title }}</td>
+                <td class="px-5 py-3">{{ t.description }}</td>
+                <td class="px-5 py-3">{{ t.numerical_notation }}</td>
+                <td class="px-5 py-3">{{ t.laboratory.name }}</td>
+                <td class="px-5 py-3">{{ t.price_pkr }}</td>
+                <td class="px-5 py-3">
+                    <div class="flex justify-end gap-1">
+                        {% if can_edit_tests %}
+                        <button type="button" onclick="openEditTestModal({{ t.id }})" title="Edit"
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white hover:border-brand-accent hover:bg-brand-accent/10">
+                            <img src="{% static 'icons/pencil.svg' %}" class="h-4 w-4 opacity-70" alt="Edit">
+                        </button>
+                        {% endif %}
+                        {% if can_delete_tests %}
+                        <form method="post" action="{% url 'test_delete' t.id %}"
+                            onsubmit="event.preventDefault(); openDeleteModal(this);">
+                            {% csrf_token %}
+                            <button type="submit" title="Delete"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-white hover:bg-red-50">
+                                <img src="{% static 'icons/trash-2.svg' %}" class="h-4 w-4 opacity-70" alt="Delete">
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="px-5 py-10 text-center text-sm font-semibold">No tests found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% include 'includes/pagination.html' %}
+</div>
+
+<!-- =================== Test Modal (Add + Edit) =================== -->
+<div id="testModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
+
+        <div class="flex shrink-0 items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 id="testModalTitle" class="text-lg font-semibold text-brand-darkest">Add Test</h2>
+            <button type="button" onclick="closeTestModal()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+
+        <form id="testForm" method="post" enctype="multipart/form-data" class="flex min-h-0 flex-1 flex-col">
+            {% csrf_token %}
+
+            <div class="flex-1 space-y-8 overflow-y-auto p-6">
+
+                <div id="testGeneralError"
+                    class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"></div>
+
+                <div class="grid gap-4 md:grid-cols-4">
+                    {% include 'includes/form_field.html' with field=form.test_type %}
+                    {% include 'includes/form_field.html' with field=form.test_title %}
+                    {% include 'includes/form_field.html' with field=form.description %}
+                    {% include 'includes/form_field.html' with field=form.numerical_notation %}
+                    {% include 'includes/form_field.html' with field=form.version %}
+                    {% include 'includes/form_field.html' with field=form.laboratory %}
+                    <div class="md:col-span-2">
+                        {% include 'includes/form_field.html' with field=form.operators %}
+                    </div>
+                    <div>
+                        {% include 'includes/form_field.html' with field=form.attachment %}
+                        <p id="currentAttachment" class="mt-1 hidden text-xs text-brand-mid"></p>
+                    </div>
+                    <div class="flex items-end gap-2 pb-2">
+                        {{ form.iso_accredited }}
+                        <label class="text-sm font-medium">ISO Accreditation Status</label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="mb-1 block text-sm font-medium">Details</label>
+                    {{ form.details }}
+                </div>
+
+                <div>
+                    <h3 class="mb-3 text-base font-semibold">Sample Handling Requirements</h3>
+                    <div class="grid gap-4 md:grid-cols-3">
+                        {% include 'includes/form_field.html' with field=form.handling_time %}
+                        {% include 'includes/form_field.html' with field=form.temperature %}
+                        {% include 'includes/form_field.html' with field=form.humidity %}
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="mb-3 text-base font-semibold">Time Management (min)</h3>
+                    <div class="grid gap-4 md:grid-cols-3">
+                        {% include 'includes/form_field.html' with field=form.test_time %}
+                        {% include 'includes/form_field.html' with field=form.man_hours %}
+                        {% include 'includes/form_field.html' with field=form.lead_time %}
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="mb-3 text-base font-semibold">Cost (USD)</h3>
+                    <div class="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
+                        {% include 'includes/form_field.html' with field=form.manpower_cost %}
+                        {% include 'includes/form_field.html' with field=form.equipment_cost %}
+                        {% include 'includes/form_field.html' with field=form.consumable_cost %}
+                        {% include 'includes/form_field.html' with field=form.environment_cost %}
+                        {% include 'includes/form_field.html' with field=form.other_costs %}
+                        <div>
+                            <label class="mb-1 block text-sm font-medium">Total Costs</label>
+                            <input id="totalCosts" type="text" readonly value="0.00"
+                                class="w-full rounded-xl border border-brand-light bg-brand-soft px-3 py-2.5 text-sm">
+                        </div>
+                        {% include 'includes/form_field.html' with field=form.approved_cost_usd %}
+                        {% include 'includes/form_field.html' with field=form.price_usd %}
+                        {% include 'includes/form_field.html' with field=form.price_pkr %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex shrink-0 justify-end gap-3 border-t border-brand-light bg-brand-soft px-6 py-4">
+                <button type="button" onclick="closeTestModal()"
+                    class="rounded-xl border border-brand-light bg-white px-4 py-2.5 text-sm font-medium text-brand-mid transition hover:bg-brand-pale">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.3/tinymce.min.js" referrerpolicy="origin"></script>
+<script src="https://cdn.jsdelivr.net/npm/choices.js@10.2.0/public/assets/scripts/choices.min.js"></script>
+<script>
+    const CREATE_URL = "{% url 'test_create' %}";
+    const form = document.getElementById("testForm");
+    const costIds = ['manpower_cost', 'equipment_cost', 'consumable_cost', 'environment_cost', 'other_costs'];
+
+    // ---------- Operators multi-select (usernames) ----------
+    const operatorsChoices = new Choices('#id_operators', {
+        removeItemButton: true,
+        searchPlaceholderValue: 'Search username',
+        placeholderValue: 'Select operators',
+        shouldSort: false,
+        itemSelectText: '',
+    });
+
+    // ---------- TinyMCE (modal khulne ke baad lazy init) ----------
+    let editorReady = false;
+    let pendingContent = "";
+
+    function initEditor() {
+        if (editorReady) {
+            tinymce.get('id_details').setContent(pendingContent);
+            return;
+        }
+        editorReady = true;
+        tinymce.init({
+            selector: '#id_details',
+            license_key: 'gpl',
+            height: 300,
+            menubar: 'file edit view insert format table',
+            plugins: 'lists table code',
+            toolbar: 'undo redo | blocks | bold italic underline strikethrough | table | alignleft aligncenter alignright | bullist numlist outdent indent | removeformat',
+            branding: false,
+            promotion: false,
+            setup: ed => ed.on('init', () => ed.setContent(pendingContent)),
+        });
+    }
+
+    // ---------- Modal helpers ----------
+    function toggleModal(id, show) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.toggle("hidden", !show);
+        modal.classList.toggle("flex", show);
+        document.body.classList.toggle("overflow-hidden", show);
+    }
+
+    function resetTestForm() {
+        form.reset();
+        operatorsChoices.removeActiveItems();
+        document.getElementById("testGeneralError").classList.add("hidden");
+        document.getElementById("currentAttachment").classList.add("hidden");
+        pendingContent = "";
+        updateTotal();
+    }
+
+    function openCreateTestModal() {
+        resetTestForm();
+        document.getElementById("testModalTitle").textContent = "Add Test";
+        form.action = CREATE_URL;
+        toggleModal("testModal", true);
+        initEditor();
+    }
+
+    function openEditTestModal(id) {
+        resetTestForm();
+        document.getElementById("testModalTitle").textContent = "Update Test";
+        form.action = `/lab/tests/${id}/edit/`;
+
+        fetch(`/lab/tests/${id}/data/`)
+            .then(r => r.json())
+            .then(data => {
+                Object.keys(data).forEach(key => {
+                    if (key === 'operators') {
+                        operatorsChoices.removeActiveItems();
+                        operatorsChoices.setChoiceByValue(data.operators.map(String));
+                        return;
+                    }
+                    if (key === 'details') { pendingContent = data.details || ""; return; }
+                    if (key === 'attachment_name') {
+                        if (data.attachment_name) {
+                            const p = document.getElementById("currentAttachment");
+                            p.textContent = "Current file: " + data.attachment_name;
+                            p.classList.remove("hidden");
+                        }
+                        return;
+                    }
+                    const el = form.querySelector(`[name="${key}"]`);
+                    if (!el) return;
+                    if (el.type === "checkbox") el.checked = !!data[key];
+                    else el.value = data[key] ?? "";
+                });
+                updateTotal();
+                toggleModal("testModal", true);
+                initEditor();
+            });
+    }
+
+    function closeTestModal() { toggleModal("testModal", false); }
+
+    document.getElementById("testModal").addEventListener("click", e => {
+        if (e.target.id === "testModal") closeTestModal();
+    });
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeTestModal();
+    });
+
+    // ---------- Total cost ----------
+    function updateTotal() {
+        let sum = 0;
+        costIds.forEach(n => {
+            const el = document.getElementById('id_' + n);
+            sum += parseFloat(el && el.value) || 0;
+        });
+        document.getElementById('totalCosts').value = sum.toFixed(2);
+    }
+    costIds.forEach(n => document.getElementById('id_' + n).addEventListener('input', updateTotal));
+
+    // ---------- Submit (AJAX) ----------
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        tinymce.triggerSave();
+
+        const errBox = document.getElementById("testGeneralError");
+        errBox.classList.add("hidden");
+        errBox.textContent = "";
+
+        fetch(form.getAttribute("action"), {
+            method: "POST",
+            body: new FormData(form),
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        })
+            .then(res => res.json().then(data => ({ ok: res.ok, data })))
+            .then(({ ok, data }) => {
+                if (!ok || !data.success) {
+                    const msgs = [];
+                    const errors = data.errors || {};
+                    Object.keys(errors).forEach(field => {
+                        errors[field].forEach(e => msgs.push(`${field}: ${e.message}`));
+                    });
+                    errBox.innerHTML = msgs.length ? msgs.join("<br>") : (data.message || "Something went wrong.");
+                    errBox.classList.remove("hidden");
+                    errBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    return;
+                }
+                closeTestModal();
+                window.location.reload();
+            })
+            .catch(() => {
+                errBox.textContent = "Something went wrong. Please try again.";
+                errBox.classList.remove("hidden");
+            });
+    });
+</script>
+{% endblock %}

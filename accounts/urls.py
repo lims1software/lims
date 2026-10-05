@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import login_view,logout_view,dashboard,role_management,role_delete, role_edit ,permission_management, user_delete , user_list, user_create, user_edit,permission_edit,permission_delete,module_management,module_edit,module_delete,audit_log_view
+from .views import login_view,logout_view,dashboard,role_management,role_delete, role_edit ,permission_management, user_delete , user_list, user_create, user_edit,permission_edit,permission_delete,module_management,module_edit,module_delete,audit_log_view, my_profile
 urlpatterns = [
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
@@ -18,4 +18,5 @@ urlpatterns = [
     path('super-admin/modules/edit/<int:module_id>/',module_edit,name='module_edit'),
     path('super-admin/modules/delete/<int:module_id>/',module_delete,name='module_delete'),
     path('super-admin/audit-log/', audit_log_view, name='audit_log_view'),
+    path('profile/', my_profile, name='my_profile'),
 ]

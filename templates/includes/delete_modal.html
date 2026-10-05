@@ -3,24 +3,24 @@
 <div
     id="deleteConfirmModal"
     class="fixed inset-0 z-50 hidden items-center justify-center
-           bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm"
+           bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm"
 >
     <div
         class="w-full max-w-md overflow-hidden rounded-2xl
-               border border-[#E0D4C6] bg-white shadow-2xl"
+               border border-brand-light bg-white shadow-2xl"
     >
         <div
             class="flex items-center justify-between
-                   border-b border-[#E0D4C6] px-6 py-4"
+                   border-b border-brand-light px-6 py-4"
         >
-            <h2 class="text-lg font-semibold text-[#2B2A2E]">
+            <h2 class="text-lg font-semibold text-brand-darkest">
                 Confirm Delete
             </h2>
             <button
                 type="button"
                 onclick="closeDeleteModal()"
                 class="flex h-8 w-8 items-center justify-center
-                       rounded-lg hover:bg-[#F4F0EA]"
+                       rounded-lg hover:bg-brand-pale"
             >
                 <img
                     src="{% static 'icons/x.svg' %}"
@@ -41,10 +41,10 @@
                     >
                 </div>
                 <div>
-                    <h3 class="text-sm font-semibold text-[#2B2A2E]">
+                    <h3 class="text-sm font-semibold text-brand-darkest">
                         Are you sure?
                     </h3>
-                    <p class="mt-1 text-sm text-[#7C6A5B]">
+                    <p class="mt-1 text-sm text-brand-mid">
                         You cannot undone this action.
                     </p>
                 </div>
@@ -52,14 +52,14 @@
         </div>
         <div
             class="flex justify-end gap-3
-                   border-t border-[#E0D4C6]
-                   bg-[#F8F5F1] px-6 py-4">
+                   border-t border-brand-light
+                   bg-brand-soft px-6 py-4">
             <button
                 type="button"
                 onclick="closeDeleteModal()"
-                class="rounded-xl border border-[#E0D4C6]
+                class="rounded-xl border border-brand-light
                        bg-white px-4 py-2.5 text-sm font-medium
-                       text-[#7C6A5B] hover:bg-[#F4F0EA]">
+                       text-brand-mid hover:bg-brand-pale">
                 Cancel
             </button>
             <button

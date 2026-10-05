@@ -10,7 +10,7 @@ import json
 import ast
 from .decorators import role_required
 from .models import Role, PagePermission, CustomUser, PermissionModule
-from .forms import (UserCreateForm, UserEditForm,PagePermissionForm,PermissionModuleForm,)
+from .forms import (UserCreateForm, UserEditForm, PagePermissionForm, PermissionModuleForm,)
 
 def login_view(request):
     if request.user.is_authenticated:
@@ -551,3 +551,8 @@ def audit_log_view(request):
         'action_choices': LogEntry.Action.choices,
         'selected_action': action_filter,
     })
+
+
+@login_required
+def my_profile(request):
+    return render(request, 'accounts/my_profile.html')

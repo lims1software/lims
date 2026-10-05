@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.hashers import make_password, check_password
 from auditlog.registry import auditlog
+from django.conf import settings
 
 class Lab(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -172,8 +173,64 @@ class ParentCompany(models.Model):
     def __str__(self):
         return self.name
 
+
+class TestType(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Test(models.Model):
+    test_type = models.ForeignKey(TestType, on_delete=models.PROTECT, related_name='tests')
+    test_title = models.CharField(max_length=150)              # pehle "short title"
+    description = models.CharField(max_length=500)             # pehle "title"
+    numerical_notation = models.CharField(max_length=100, blank=True)
+    version = models.CharField(max_length=50, blank=True)
+    laboratory = models.ForeignKey(Lab, on_delete=models.PROTECT, related_name='tests')
+    operators = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name='tests')
+    attachment = models.FileField(upload_to='test_methods/', blank=True, null=True)
+    iso_accredited = models.BooleanField(default=False)
+    details = models.TextField(blank=True)                     # TinyMCE rich text
+
+    # Sample handling
+    handling_time = models.PositiveIntegerField(default=0)     # min
+    temperature = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
+    humidity = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
+
+    # Time management (min)
+    test_time = models.PositiveIntegerField(null=True, blank=True)
+    man_hours = models.PositiveIntegerField(null=True, blank=True)
+    lead_time = models.PositiveIntegerField(null=True, blank=True)
+
+    # Cost (USD)
+    manpower_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    equipment_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    consumable_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    environment_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    other_costs = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    total_costs = models.DecimalField(max_digits=12, decimal_places=2, default=0, editable=False)
+    approved_cost_usd = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    price_usd = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    price_pkr = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        self.total_costs = (self.manpower_cost + self.equipment_cost + self.consumable_cost
+                            + self.environment_cost + self.other_costs)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.test_title
+
+
 auditlog.register(Lab)
 auditlog.register(Designation)
 auditlog.register(Customer)
 auditlog.register(CustomerContact)
 auditlog.register(ParentCompany)
+
+auditlog.register(TestType)
+auditlog.register(Test)

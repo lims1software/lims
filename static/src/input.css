@@ -1,1 +1,91 @@
 @import "tailwindcss";
+
+/* ============================================================
+   🎨 CENTRAL COLOR PALETTE — Sirf yahan change karo!
+   Baaki poore project mein automatically apply ho jayega.
+   ============================================================ */
+
+
+
+
+
+/* Default theme: FOREST & TERRACOTTA (Deep Green + Terracotta + Cream) */
+@theme {
+  /* --- Primary Brand Colors --- */
+  --color-brand-darkest:    #1F2D2A; /* Sidebar, headings, dark text */
+  --color-brand-dark:       #2E433E; /* Dark accents */
+  --color-brand-mid-dark:   #55665F; /* Subheadings, secondary text */
+  --color-brand-mid:        #7D8C84; /* Borders, muted text */
+  --color-brand-accent:     #D0663A; /* Primary accent, buttons, highlights */
+  --color-brand-accent-lt:  #E08A63; /* Light accent, hover states */
+  --color-brand-light:      #E3DDCF; /* Borders, dividers */
+  --color-brand-pale:       #F6F1E8; /* Page background */
+  --color-brand-soft:       #FAF7F1; /* Card background */
+  --color-brand-white:      #FFFDF9; /* Near white, inputs bg */
+
+  /* --- Status Colors --- */
+  --color-status-error:        #dc2626;
+  --color-status-error-bg:     #fef2f2;
+  --color-status-error-border: #fecaca;
+  --color-status-success:      #15803d;
+  --color-status-success-bg:   #ecfdf5;
+  --color-status-success-dot:  #10b981;
+}
+
+/* ===== Alternate themes: <html data-theme="..."> (same variable names) ===== */
+
+/* Midnight & Gold: Deep Purple-Navy + Gold + Lavender White */
+[data-theme="midnight-gold"] {
+  --color-brand-darkest:   #1B1B2F;
+  --color-brand-dark:      #2C2C4A;
+  --color-brand-mid-dark:  #5A5A7A;
+  --color-brand-mid:       #8484A0;
+  --color-brand-accent:    #E0A526;
+  --color-brand-accent-lt: #EDBE55;
+  --color-brand-light:     #E4E1EC;
+  --color-brand-pale:      #F5F4F9;
+  --color-brand-soft:      #F9F8FC;
+  --color-brand-white:     #FEFEFF;
+}
+
+/* Plum & Teal: Dark Plum + Teal + Soft Lilac */
+[data-theme="plum-teal"] {
+  --color-brand-darkest:   #2A1D34;
+  --color-brand-dark:      #3F2D4D;
+  --color-brand-mid-dark:  #66527A;
+  --color-brand-mid:       #8D7B9C;
+  --color-brand-accent:    #14A39A;
+  --color-brand-accent-lt: #4CC2BA;
+  --color-brand-light:     #E6DDEB;
+  --color-brand-pale:      #F6F2F8;
+  --color-brand-soft:      #FAF7FB;
+  --color-brand-white:     #FFFDFE;
+}
+
+/* Charcoal & Crimson: Charcoal + Crimson Red + Warm Grey */
+[data-theme="charcoal-crimson"] {
+  --color-brand-darkest:   #1C1C1E;
+  --color-brand-dark:      #2E2E31;
+  --color-brand-mid-dark:  #5C5C60;
+  --color-brand-mid:       #85858A;
+  --color-brand-accent:    #C8283C;
+  --color-brand-accent-lt: #DD5566;
+  --color-brand-light:     #E6E3E3;
+  --color-brand-pale:      #F5F3F3;
+  --color-brand-soft:      #FAF8F8;
+  --color-brand-white:     #FFFFFF;
+}
+
+/* Ocean & Coral: Deep Ocean + Coral + Sand */
+[data-theme="ocean-coral"] {
+  --color-brand-darkest:   #0F2A3D;
+  --color-brand-dark:      #1B405A;
+  --color-brand-mid-dark:  #4A6679;
+  --color-brand-mid:       #7B93A3;
+  --color-brand-accent:    #FF6B5E;
+  --color-brand-accent-lt: #FF918A;
+  --color-brand-light:     #EADFD0;
+  --color-brand-pale:      #F8F3EA;
+  --color-brand-soft:      #FBF8F2;
+  --color-brand-white:     #FFFDF9;
+}

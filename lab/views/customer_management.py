@@ -13,12 +13,16 @@ from ..forms import CustomerForm, CustomerContactForm
 @login_required
 @role_required('customer_view')
 def customer_management(request):
-    customers = (
+    customers = list(
         Customer.objects
         .select_related('parent_company')
         .prefetch_related('contacts')
         .order_by('-id')
     )
+
+    # Har customer ke saath uska pre-filled edit form attach karo
+    for customer in customers:
+        customer.edit_form = CustomerForm(instance=customer)
 
     form = CustomerForm()
 

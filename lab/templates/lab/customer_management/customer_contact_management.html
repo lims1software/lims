@@ -7,61 +7,61 @@
 {% block content %}
 
 <div class="mb-6 flex items-center justify-between">
-    <h1 class="text-2xl font-semibold text-[#2B2A2E]">Customer Contacts</h1>
+    <h1 class="text-2xl font-semibold text-brand-darkest">Customer Contacts</h1>
 
     <button type="button" id="openContactModal"
-        class="inline-flex items-center gap-2 rounded-xl bg-[#7C6A5B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#69594D] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]">
+        class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent">
         <img src="{% static 'icons/users.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
         Add Contact
     </button>
 </div>
 
 <!-- SEARCH -->
-<div class="mb-4 rounded-2xl border border-[#E0D4C6] bg-white p-3 shadow-sm">
+<div class="mb-4 rounded-2xl border border-brand-light bg-white p-3 shadow-sm">
     <div class="relative max-w-md">
         <img src="{% static 'icons/search.svg' %}"
             class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" alt="">
         <input type="text" id="contactSearch" placeholder="Search by contact or customer name"
-            class="w-full rounded-xl border border-[#E0D4C6] bg-[#FDFCFB] py-2.5 pl-10 pr-4 text-sm text-[#2B2A2E] placeholder:text-[#7C6A5B]/50 focus:border-[#C7A37E] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]/20">
+            class="w-full rounded-xl border border-brand-light bg-brand-white py-2.5 pl-10 pr-4 text-sm text-brand-darkest placeholder:text-brand-mid/50 focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
     </div>
 </div>
 
 <!-- TABLE -->
-<div class="overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-sm">
+<div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead>
-                <tr class="border-b border-[#E0D4C6] bg-[#F8F5F1] text-left">
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Contact Person</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Customer</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Designation</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Email</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Phone</th>
-                    <th class="px-5 py-3.5 text-right font-semibold text-[#7C6A5B]">Actions</th>
+                <tr class="border-b border-brand-light bg-brand-soft text-left">
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Contact Person</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Customer</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Designation</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Email</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Phone</th>
+                    <th class="px-5 py-3.5 text-right font-semibold text-brand-mid">Actions</th>
                 </tr>
             </thead>
 
             <tbody>
                 {% for contact in contacts %}
-                <tr class="contact-row border-b border-[#E0D4C6]/70 hover:bg-[#F8F5F1]"
+                <tr class="contact-row border-b border-brand-light/70 hover:bg-brand-soft"
                     data-search="{{ contact.contact_person|lower }} {{ contact.customer.customer_name|lower }}">
 
-                    <td class="px-5 py-3.5 font-medium text-[#2B2A2E]">{{ contact.contact_person }}</td>
-                    <td class="px-5 py-3.5 text-[#2B2A2E]">{{ contact.customer.customer_name }}</td>
-                    <td class="px-5 py-3.5 text-[#2B2A2E]">
-                        {% if contact.designation %}{{ contact.designation.name }}{% else %}<span class="text-[#7C6A5B]/50">—</span>{% endif %}
+                    <td class="px-5 py-3.5 font-medium text-brand-darkest">{{ contact.contact_person }}</td>
+                    <td class="px-5 py-3.5 text-brand-darkest">{{ contact.customer.customer_name }}</td>
+                    <td class="px-5 py-3.5 text-brand-darkest">
+                        {% if contact.designation %}{{ contact.designation.name }}{% else %}<span class="text-brand-mid/50">—</span>{% endif %}
                     </td>
-                    <td class="px-5 py-3.5 text-[#2B2A2E]">
-                        {% if contact.email %}{{ contact.email }}{% else %}<span class="text-[#7C6A5B]/50">—</span>{% endif %}
+                    <td class="px-5 py-3.5 text-brand-darkest">
+                        {% if contact.email %}{{ contact.email }}{% else %}<span class="text-brand-mid/50">—</span>{% endif %}
                     </td>
-                    <td class="px-5 py-3.5 text-[#2B2A2E]">
-                        {% if contact.phone %}{{ contact.phone }}{% else %}<span class="text-[#7C6A5B]/50">—</span>{% endif %}
+                    <td class="px-5 py-3.5 text-brand-darkest">
+                        {% if contact.phone %}{{ contact.phone }}{% else %}<span class="text-brand-mid/50">—</span>{% endif %}
                     </td>
 
                     <td class="px-5 py-3.5">
                         <div class="flex items-center justify-end gap-2">
                             <button type="button" onclick="openEditModal('editContactModal-{{ contact.id }}')"
-                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E0D4C6] bg-white hover:border-[#C7A37E] hover:bg-[#C7A37E]/10"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white hover:border-brand-accent hover:bg-brand-accent/10"
                                 title="Edit">
                                 <img src="{% static 'icons/pencil.svg' %}" class="h-4 w-4 opacity-70" alt="Edit">
                             </button>
@@ -80,7 +80,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="px-5 py-10 text-center text-sm text-[#7C6A5B]">No contacts found.</td>
+                    <td colspan="6" class="px-5 py-10 text-center text-sm text-brand-mid">No contacts found.</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -92,13 +92,13 @@
 <!-- ADD CONTACT MODAL -->
 <div id="contactModal"
     data-open="{% if open_create_modal %}true{% else %}false{% endif %}"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
-    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
 
-        <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
-            <h2 class="text-lg font-semibold text-[#2B2A2E]">Add Contact</h2>
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">Add Contact</h2>
             <button type="button" onclick="closeContactModal()"
-                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[#F4F0EA]">
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
                 <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
             </button>
         </div>
@@ -114,32 +114,32 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Customer</label>
+                    <label class="mb-1 block text-sm font-medium text-brand-darkest">Customer</label>
                     {{ contact_form.customer }}
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Contact Person</label>
+                    <label class="mb-1 block text-sm font-medium text-brand-darkest">Contact Person</label>
                     {{ contact_form.contact_person }}
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Designation</label>
+                    <label class="mb-1 block text-sm font-medium text-brand-darkest">Designation</label>
                     {{ contact_form.designation }}
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Email</label>
+                    <label class="mb-1 block text-sm font-medium text-brand-darkest">Email</label>
                     {{ contact_form.email }}
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Phone</label>
+                    <label class="mb-1 block text-sm font-medium text-brand-darkest">Phone</label>
                     {{ contact_form.phone }}
                 </div>
             </div>
 
-            <div class="flex justify-end gap-3 border-t border-[#E0D4C6] pt-4">
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
                 <button type="button" onclick="closeContactModal()"
-                    class="rounded-xl border border-[#E0D4C6] px-4 py-2.5 text-sm font-medium text-[#7C6A5B] hover:bg-[#F4F0EA]">Cancel</button>
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid hover:bg-brand-pale">Cancel</button>
                 <button type="submit"
-                    class="rounded-xl bg-[#7C6A5B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#69594D]">Save Contact</button>
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark">Save Contact</button>
             </div>
         </form>
     </div>
@@ -149,13 +149,13 @@
 <!-- EDIT MODALS -->
 {% for contact in contacts %}
 <div id="editContactModal-{{ contact.id }}"
-    class="fixed inset-0 z-50 {% if edit_contact.id == contact.id and open_edit_modal %}flex{% else %}hidden{% endif %} items-center justify-center bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
-    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
+    class="fixed inset-0 z-50 {% if edit_contact.id == contact.id and open_edit_modal %}flex{% else %}hidden{% endif %} items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
 
-        <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
-            <h2 class="text-lg font-semibold text-[#2B2A2E]">Edit Contact</h2>
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">Edit Contact</h2>
             <button type="button" onclick="closeEditModal('editContactModal-{{ contact.id }}')"
-                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[#F4F0EA]">
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
                 <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
             </button>
         </div>
@@ -171,32 +171,32 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Customer</label>
+                    <label class="mb-1 block text-sm font-medium text-brand-darkest">Customer</label>
                     {{ contact.edit_form.customer }}
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Contact Person</label>
+                    <label class="mb-1 block text-sm font-medium text-brand-darkest">Contact Person</label>
                     {{ contact.edit_form.contact_person }}
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Designation</label>
+                    <label class="mb-1 block text-sm font-medium text-brand-darkest">Designation</label>
                     {{ contact.edit_form.designation }}
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Email</label>
+                    <label class="mb-1 block text-sm font-medium text-brand-darkest">Email</label>
                     {{ contact.edit_form.email }}
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Phone</label>
+                    <label class="mb-1 block text-sm font-medium text-brand-darkest">Phone</label>
                     {{ contact.edit_form.phone }}
                 </div>
             </div>
 
-            <div class="flex justify-end gap-3 border-t border-[#E0D4C6] pt-4">
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
                 <button type="button" onclick="closeEditModal('editContactModal-{{ contact.id }}')"
-                    class="rounded-xl border border-[#E0D4C6] px-4 py-2.5 text-sm font-medium text-[#7C6A5B] hover:bg-[#F4F0EA]">Cancel</button>
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid hover:bg-brand-pale">Cancel</button>
                 <button type="submit"
-                    class="rounded-xl bg-[#7C6A5B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#69594D]">Save Changes</button>
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark">Save Changes</button>
             </div>
         </form>
     </div>

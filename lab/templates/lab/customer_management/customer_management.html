@@ -7,61 +7,61 @@
 {% block content %}
 
 <div class="mb-6 flex items-center justify-between">
-    <h1 class="text-2xl font-semibold text-[#2B2A2E]">Customers</h1>
+    <h1 class="text-2xl font-semibold text-brand-darkest">Customers</h1>
 
     <button type="button" id="openCustomerModal"
-        class="inline-flex items-center gap-2 rounded-xl bg-[#7C6A5B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#69594D] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]">
+        class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent">
         <img src="{% static 'icons/users.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
         Add Customer
     </button>
 </div>
 
 <!-- SEARCH -->
-<div class="mb-4 rounded-2xl border border-[#E0D4C6] bg-white p-3 shadow-sm">
+<div class="mb-4 rounded-2xl border border-brand-light bg-white p-3 shadow-sm">
     <div class="relative max-w-md">
         <img src="{% static 'icons/search.svg' %}"
             class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" alt="">
         <input type="text" id="customerSearch" placeholder="Search by customer name"
-            class="w-full rounded-xl border border-[#E0D4C6] bg-[#FDFCFB] py-2.5 pl-10 pr-4 text-sm text-[#2B2A2E] placeholder:text-[#7C6A5B]/50 focus:border-[#C7A37E] focus:outline-none focus:ring-2 focus:ring-[#C7A37E]/20">
+            class="w-full rounded-xl border border-brand-light bg-brand-white py-2.5 pl-10 pr-4 text-sm text-brand-darkest placeholder:text-brand-mid/50 focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
     </div>
 </div>
 
 <!-- TABLE -->
-<div class="overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-sm">
+<div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead>
-                <tr class="border-b border-[#E0D4C6] bg-[#F8F5F1] text-left">
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Customer</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Type</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">NTN/FTN</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Contacts</th>
-                    <th class="px-5 py-3.5 font-semibold text-[#7C6A5B]">Status</th>
-                    <th class="px-5 py-3.5 text-right font-semibold text-[#7C6A5B]">Actions</th>
+                <tr class="border-b border-brand-light bg-brand-soft text-left">
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Customer</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Type</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">NTN/FTN</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Contacts</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Status</th>
+                    <th class="px-5 py-3.5 text-right font-semibold text-brand-mid">Actions</th>
                 </tr>
             </thead>
 
             <tbody id="customerTableBody">
                 {% for customer in customers %}
-                <tr class="customer-row border-b border-[#E0D4C6]/70 hover:bg-[#F8F5F1]"
+                <tr class="customer-row border-b border-brand-light/70 hover:bg-brand-soft"
                     data-search="{{ customer.customer_name|lower }}">
 
                     <td class="px-5 py-3.5">
-                        <span class="block font-medium text-[#2B2A2E]">{{ customer.customer_name }}</span>
+                        <span class="block font-medium text-brand-darkest">{{ customer.customer_name }}</span>
                         {% if customer.login_email %}
-                        <span class="block text-xs text-[#7C6A5B]">{{ customer.login_email }}</span>
+                        <span class="block text-xs text-brand-mid">{{ customer.login_email }}</span>
                         {% endif %}
                     </td>
 
-                    <td class="px-5 py-3.5 text-[#2B2A2E]">{{ customer.get_customer_type_display }}</td>
+                    <td class="px-5 py-3.5 text-brand-darkest">{{ customer.get_customer_type_display }}</td>
 
-                    <td class="px-5 py-3.5 text-[#2B2A2E]">
-                        {% if customer.ntn_ftn %}{{ customer.ntn_ftn }}{% else %}<span class="text-[#7C6A5B]/50">—</span>{% endif %}
+                    <td class="px-5 py-3.5 text-brand-darkest">
+                        {% if customer.ntn_ftn %}{{ customer.ntn_ftn }}{% else %}<span class="text-brand-mid/50">—</span>{% endif %}
                     </td>
 
                     <td class="px-5 py-3.5">
                         <a href="{% url 'customer_contact_management' %}"
-                            class="inline-flex rounded-full bg-[#C7A37E]/20 px-2.5 py-1 text-xs font-medium text-[#7C6A5B] hover:bg-[#C7A37E]/40">
+                            class="inline-flex rounded-full bg-brand-accent/20 px-2.5 py-1 text-xs font-medium text-brand-mid hover:bg-brand-accent/40">
                             {{ customer.contacts.count }}
                         </a>
                     </td>
@@ -81,7 +81,7 @@
                     <td class="px-5 py-3.5">
                         <div class="flex items-center justify-end gap-2">
                             <button type="button" onclick="openEditModal('editModal-{{ customer.id }}')"
-                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E0D4C6] bg-white hover:border-[#C7A37E] hover:bg-[#C7A37E]/10"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white hover:border-brand-accent hover:bg-brand-accent/10"
                                 title="Edit">
                                 <img src="{% static 'icons/pencil.svg' %}" class="h-4 w-4 opacity-70" alt="Edit">
                             </button>
@@ -100,7 +100,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="px-5 py-10 text-center text-sm text-[#7C6A5B]">No customers found.</td>
+                    <td colspan="6" class="px-5 py-10 text-center text-sm text-brand-mid">No customers found.</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -112,13 +112,13 @@
 <!-- ADD CUSTOMER MODAL -->
 <div id="customerModal"
     data-open="{% if open_create_modal %}true{% else %}false{% endif %}"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
-    <div class="w-full max-w-5xl max-h-[92vh] overflow-y-auto overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-5xl max-h-[92vh] overflow-y-auto overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
 
-        <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
-            <h2 class="text-lg font-semibold text-[#2B2A2E]">Add Customer</h2>
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">Add Customer</h2>
             <button type="button" onclick="closeCustomerModal()"
-                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[#F4F0EA]">
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
                 <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
             </button>
         </div>
@@ -134,79 +134,79 @@
             {% endif %}
 
             <div>
-                <div class="mb-4 border-b border-[#E0D4C6] pb-2">
-                    <h3 class="text-base font-semibold text-[#2B2A2E]">Customer Information</h3>
+                <div class="mb-4 border-b border-brand-light pb-2">
+                    <h3 class="text-base font-semibold text-brand-darkest">Customer Information</h3>
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Parent Company</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Parent Company</label>
                         {{ customer_form.parent_company }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Customer Type</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Customer Type</label>
                         {{ customer_form.customer_type }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Customer Name</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Customer Name</label>
                         {{ customer_form.customer_name }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Customer NTN/FTN</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Customer NTN/FTN</label>
                         {{ customer_form.ntn_ftn }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Shipping Address</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Shipping Address</label>
                         {{ customer_form.shipping_address }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Billing Address</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Billing Address</label>
                         {{ customer_form.billing_address }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Payment Mode</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Payment Mode</label>
                         {{ customer_form.payment_mode }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Credit Limit</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Credit Limit</label>
                         {{ customer_form.credit_limit }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Flat Discount %</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Flat Discount %</label>
                         {{ customer_form.flat_discount }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Attachment</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Attachment</label>
                         {{ customer_form.attachment }}
                     </div>
                     <div class="flex items-center gap-2">
                         {{ customer_form.is_active }}
-                        <label class="text-sm font-medium text-[#2B2A2E]">Active</label>
+                        <label class="text-sm font-medium text-brand-darkest">Active</label>
                     </div>
                 </div>
             </div>
 
             <div>
-                <div class="mb-4 border-b border-[#E0D4C6] pb-2">
-                    <h3 class="text-base font-semibold text-[#2B2A2E]">Login Details</h3>
+                <div class="mb-4 border-b border-brand-light pb-2">
+                    <h3 class="text-base font-semibold text-brand-darkest">Login Details</h3>
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Login Email</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Login Email</label>
                         {{ customer_form.login_email }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Login Password</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Login Password</label>
                         {{ customer_form.login_password }}
                     </div>
                 </div>
             </div>
 
-            <div class="flex justify-end gap-3 border-t border-[#E0D4C6] pt-4">
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
                 <button type="button" onclick="closeCustomerModal()"
-                    class="rounded-xl border border-[#E0D4C6] px-4 py-2.5 text-sm font-medium text-[#7C6A5B] hover:bg-[#F4F0EA]">Cancel</button>
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid hover:bg-brand-pale">Cancel</button>
                 <button type="submit"
-                    class="rounded-xl bg-[#7C6A5B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#69594D]">Save Customer</button>
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark">Save Customer</button>
             </div>
         </form>
     </div>
@@ -216,13 +216,13 @@
 <!-- EDIT MODALS -->
 {% for customer in customers %}
 <div id="editModal-{{ customer.id }}"
-    class="fixed inset-0 z-50 {% if edit_customer.id == customer.id and open_edit_modal %}flex{% else %}hidden{% endif %} items-center justify-center bg-[#2B2A2E]/50 px-4 py-6 backdrop-blur-sm">
-    <div class="w-full max-w-5xl max-h-[92vh] overflow-y-auto overflow-hidden rounded-2xl border border-[#E0D4C6] bg-white shadow-2xl">
+    class="fixed inset-0 z-50 {% if edit_customer.id == customer.id and open_edit_modal %}flex{% else %}hidden{% endif %} items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-5xl max-h-[92vh] overflow-y-auto overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
 
-        <div class="flex items-center justify-between border-b border-[#E0D4C6] px-6 py-4">
-            <h2 class="text-lg font-semibold text-[#2B2A2E]">Edit Customer</h2>
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">Edit Customer</h2>
             <button type="button" onclick="closeEditModal('editModal-{{ customer.id }}')"
-                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-[#F4F0EA]">
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
                 <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
             </button>
         </div>
@@ -238,79 +238,79 @@
             {% endif %}
 
             <div>
-                <div class="mb-4 border-b border-[#E0D4C6] pb-2">
-                    <h3 class="text-base font-semibold text-[#2B2A2E]">Customer Information</h3>
+                <div class="mb-4 border-b border-brand-light pb-2">
+                    <h3 class="text-base font-semibold text-brand-darkest">Customer Information</h3>
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Parent Company</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Parent Company</label>
                         {{ customer.edit_form.parent_company }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Customer Type</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Customer Type</label>
                         {{ customer.edit_form.customer_type }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Customer Name</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Customer Name</label>
                         {{ customer.edit_form.customer_name }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Customer NTN/FTN</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Customer NTN/FTN</label>
                         {{ customer.edit_form.ntn_ftn }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Shipping Address</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Shipping Address</label>
                         {{ customer.edit_form.shipping_address }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Billing Address</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Billing Address</label>
                         {{ customer.edit_form.billing_address }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Payment Mode</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Payment Mode</label>
                         {{ customer.edit_form.payment_mode }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Credit Limit</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Credit Limit</label>
                         {{ customer.edit_form.credit_limit }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Flat Discount %</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Flat Discount %</label>
                         {{ customer.edit_form.flat_discount }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Attachment</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Attachment</label>
                         {{ customer.edit_form.attachment }}
                     </div>
                     <div class="flex items-center gap-2">
                         {{ customer.edit_form.is_active }}
-                        <label class="text-sm font-medium text-[#2B2A2E]">Active</label>
+                        <label class="text-sm font-medium text-brand-darkest">Active</label>
                     </div>
                 </div>
             </div>
 
             <div>
-                <div class="mb-4 border-b border-[#E0D4C6] pb-2">
-                    <h3 class="text-base font-semibold text-[#2B2A2E]">Login Details</h3>
+                <div class="mb-4 border-b border-brand-light pb-2">
+                    <h3 class="text-base font-semibold text-brand-darkest">Login Details</h3>
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Login Email</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Login Email</label>
                         {{ customer.edit_form.login_email }}
                     </div>
                     <div>
-                        <label class="mb-1 block text-sm font-medium text-[#2B2A2E]">Login Password</label>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Login Password</label>
                         {{ customer.edit_form.login_password }}
                     </div>
                 </div>
             </div>
 
-            <div class="flex justify-end gap-3 border-t border-[#E0D4C6] pt-4">
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
                 <button type="button" onclick="closeEditModal('editModal-{{ customer.id }}')"
-                    class="rounded-xl border border-[#E0D4C6] px-4 py-2.5 text-sm font-medium text-[#7C6A5B] hover:bg-[#F4F0EA]">Cancel</button>
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid hover:bg-brand-pale">Cancel</button>
                 <button type="submit"
-                    class="rounded-xl bg-[#7C6A5B] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#69594D]">Save Changes</button>
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark">Save Changes</button>
             </div>
         </form>
     </div>

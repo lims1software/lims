@@ -208,4 +208,4 @@ class PermissionModuleForm(forms.ModelForm):
                 "class": INPUT_CLASSES,
                 "placeholder": "e.g. User Management",
             }),
-        }
+        }

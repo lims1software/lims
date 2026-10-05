@@ -1,4 +1,3 @@
-
 from .models import PagePermission
 
 
@@ -23,10 +22,18 @@ def sidebar_permissions(request):
     can_view_customer_contacts = False
     can_view_parent_companies = False
 
+    can_view_test_types = False
+    can_edit_test_types = False
+    can_delete_test_types = False
+
+    can_view_tests = False
+    can_create_tests = False
+    can_edit_tests = False
+    can_delete_tests = False
+
     if request.user.is_authenticated:
 
         if request.user.is_superuser:
-            # Superusers have access to all sidebar sections.
             can_view_dashboard = True
             can_view_users = True
             can_view_roles = True
@@ -46,6 +53,15 @@ def sidebar_permissions(request):
             can_view_customers = True
             can_view_customer_contacts = True
             can_view_parent_companies = True
+
+            can_view_test_types = True
+            can_edit_test_types = True
+            can_delete_test_types = True
+
+            can_view_tests = True
+            can_create_tests = True
+            can_edit_tests = True
+            can_delete_tests = True
 
         elif request.user.role:
             role = request.user.role
@@ -72,13 +88,17 @@ def sidebar_permissions(request):
             can_delete_designations = has('designation_delete')
 
             can_view_customers = has('customer_view')
-            can_view_customer_contacts = has(
-                'customer_contact_view'
-            )
-            can_view_parent_companies = has(
-                'parent_company_view'
-            )
-            
+            can_view_customer_contacts = has('customer_contact_view')
+            can_view_parent_companies = has('parent_company_view')
+
+            can_view_test_types = has('test_type_view')
+            can_edit_test_types = has('test_type_edit')
+            can_delete_test_types = has('test_type_delete')
+
+            can_view_tests = has('test_view')
+            can_create_tests = has('test_create')
+            can_edit_tests = has('test_edit')
+            can_delete_tests = has('test_delete')
 
             can_view_lab_management = (
                 can_view_labs or can_view_designations
@@ -88,6 +108,10 @@ def sidebar_permissions(request):
         can_view_customers
         or can_view_customer_contacts
         or can_view_parent_companies
+    )
+
+    can_view_test_development = (
+        can_view_test_types or can_view_tests
     )
 
     return {
@@ -111,4 +135,15 @@ def sidebar_permissions(request):
         'can_view_customer_contacts': can_view_customer_contacts,
         'can_view_customer_management': can_view_customer_management,
         'can_view_parent_companies': can_view_parent_companies,
+
+        'can_view_test_types': can_view_test_types,
+        'can_edit_test_types': can_edit_test_types,
+        'can_delete_test_types': can_delete_test_types,
+
+        'can_view_tests': can_view_tests,
+        'can_create_tests': can_create_tests,
+        'can_edit_tests': can_edit_tests,
+        'can_delete_tests': can_delete_tests,
+
+        'can_view_test_development': can_view_test_development,
     }

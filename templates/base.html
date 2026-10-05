@@ -20,17 +20,17 @@
     {% block extra_css %}{% endblock %}
 </head>
 
-<body class="min-h-screen bg-[#F4F0EA] text-[#2B2A2E]">
+<body class="min-h-screen bg-brand-pale text-brand-darkest">
     <div class="flex min-h-screen">
         <!-- ====================Sidebar====================== -->
         <aside id="sidebar"
-            class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-[#2B2A2E] text-white transition-all duration-300">
+            class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-brand-darkest text-white transition-all duration-300">
 
             <div class="flex h-16 shrink-0 items-center border-b border-white/10 px-4">
 
                 <div id="brand" class="flex min-w-0 flex-1 items-center gap-3">
 
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#C7A37E]">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-accent">
                         <img src="{% static 'icons/store.svg' %}" class="h-5 w-5 brightness-0 invert" alt="">
                     </div>
 
@@ -59,7 +59,7 @@
                 {% if can_view_dashboard %}
                 <a href="{% url 'dashboard' %}" title="Dashboard" class="mb-1 flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition
                 {% if request.resolver_match.url_name == 'dashboard' %}
-                    bg-[#C7A37E] text-[#2B2A2E]
+                    bg-brand-accent text-brand-darkest
                 {% else %}
                     text-white/65 hover:bg-white/10 hover:text-white
                 {% endif %}">
@@ -96,7 +96,7 @@
                         {% if can_view_users %}
                         <a href="{% url 'user_list' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
                         {% if request.resolver_match.url_name == 'user_list' %}
-                            bg-[#C7A37E]/15 text-[#D8B892]
+                            bg-brand-accent/15 text-brand-accent-lt
                         {% else %}
                             text-white/50 hover:bg-white/5 hover:text-white
                         {% endif %}">
@@ -107,7 +107,7 @@
                         {% if can_view_roles %}
                         <a href="{% url 'role_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
                         {% if request.resolver_match.url_name == 'role_management' %}
-                            bg-[#C7A37E]/15 text-[#D8B892]
+                            bg-brand-accent/15 text-brand-accent-lt
                         {% else %}
                             text-white/50 hover:bg-white/5 hover:text-white
                         {% endif %}">
@@ -119,7 +119,7 @@
                         {% if can_view_permissions %}
                         <a href="{% url 'permission_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
                         {% if request.resolver_match.url_name == 'permission_management' %}
-                            bg-[#C7A37E]/15 text-[#D8B892]
+                            bg-brand-accent/15 text-brand-accent-lt
                         {% else %}
                             text-white/50 hover:bg-white/5 hover:text-white
                         {% endif %}">
@@ -129,7 +129,7 @@
                         {% if can_view_modules %}
                         <a href="{% url 'module_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
                         {% if request.resolver_match.url_name == 'module_management' %}
-                            bg-[#C7A37E]/15 text-[#D8B892]
+                            bg-brand-accent/15 text-brand-accent-lt
                         {% else %}
                             text-white/50 hover:bg-white/5 hover:text-white
                         {% endif %}">
@@ -140,7 +140,7 @@
                         {% if can_view_audit_log %}
                         <a href="{% url 'audit_log_view' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
                         {% if request.resolver_match.url_name == 'audit_log_view' %}
-                            bg-[#C7A37E]/15 text-[#D8B892]
+                            bg-brand-accent/15 text-brand-accent-lt
                         {% else %}
                             text-white/50 hover:bg-white/5 hover:text-white
                         {% endif %}">
@@ -179,7 +179,7 @@
                         {% if can_view_labs %}
                         <a href="{% url 'lab_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
                         {% if request.resolver_match.url_name == 'lab_management' %}
-                            bg-[#C7A37E]/15 text-[#D8B892]
+                            bg-brand-accent/15 text-brand-accent-lt
                         {% else %}
                             text-white/50 hover:bg-white/5 hover:text-white
                         {% endif %}">
@@ -190,7 +190,7 @@
                         {% if can_view_designations %}
                         <a href="{% url 'designation_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
                         {% if request.resolver_match.url_name == 'designation_management' %}
-                            bg-[#C7A37E]/15 text-[#D8B892]
+                            bg-brand-accent/15 text-brand-accent-lt
                         {% else %}
                             text-white/50 hover:bg-white/5 hover:text-white
                         {% endif %}">
@@ -227,7 +227,7 @@
 
                     {% if can_view_customers %}
                     <a href="{% url 'customer_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
-                    {% if request.resolver_match.url_name == 'customer_management' %} bg-[#C7A37E]/15 text-[#D8B892]
+                    {% if request.resolver_match.url_name == 'customer_management' %} bg-brand-accent/15 text-brand-accent-lt
                     {% else %}
                   text-white/50 hover:bg-white/5 hover:text-white
                     {% endif %}">
@@ -236,13 +236,13 @@
 
                     {% if can_view_customer_contacts %}
                     <a href="{% url 'customer_contact_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
-                    {% if request.resolver_match.url_name == 'customer_contact_management' %}  bg-[#C7A37E]/15 text-[#D8B892]{% else %} text-white/50 hover:bg-white/5 hover:text-white{% endif %}">
+                    {% if request.resolver_match.url_name == 'customer_contact_management' %}  bg-brand-accent/15 text-brand-accent-lt{% else %} text-white/50 hover:bg-white/5 hover:text-white{% endif %}">
                     Customer Contacts</a>
 {% endif %}
 {% if can_view_parent_companies %}
 <a href="{% url 'parent_company_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
 {% if request.resolver_match.url_name == 'parent_company_management' %}
-    bg-[#C7A37E]/15 text-[#D8B892]
+    bg-brand-accent/15 text-brand-accent-lt
 {% else %}
     text-white/50 hover:bg-white/5 hover:text-white
 {% endif %}">
@@ -255,6 +255,8 @@
                 </div>
                 {% endif %}
                 <!-- =================Test Development======================== -->
+                              <!-- =================Test Development======================== -->
+                {% if can_view_test_development %}
                 <div class="mt-2">
 
                     <button type="button" onclick="toggleMenu('testDevelopmentMenu', 'testDevelopmentArrow')"
@@ -273,20 +275,35 @@
                         </svg>
                     </button>
 
-                    <!-- ============================Test Development Submenu======================== -->
                     <div id="testDevelopmentMenu"
                         class="nav-submenu ml-4 hidden space-y-1 border-l border-white/10 pl-3">
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
+
+                        {% if can_view_test_types %}
+                        <a href="{% url 'test_type_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
+                        {% if request.resolver_match.url_name == 'test_type_management' %}
+                            bg-brand-accent/15 text-brand-accent-lt
+                        {% else %}
+                            text-white/50 hover:bg-white/5 hover:text-white
+                        {% endif %}">
                             Test Types
                         </a>
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
+                        {% endif %}
+
+                        {% if can_view_tests %}
+                        <a href="{% url 'test_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
+                        {% if request.resolver_match.url_name == 'test_management' or request.resolver_match.url_name == 'test_create' or request.resolver_match.url_name == 'test_edit' %}
+                            bg-brand-accent/15 text-brand-accent-lt
+                        {% else %}
+                            text-white/50 hover:bg-white/5 hover:text-white
+                        {% endif %}">
                             Tests
                         </a>
+                        {% endif %}
+
                     </div>
 
                 </div>
+                {% endif %}
 
         
                
@@ -359,16 +376,21 @@
 
             <!-- ============================Header======================== -->
             <header
-                class="sticky top-0 z-30 flex h-16 items-center justify-end border-b border-[#E0D4C6] bg-[#F4F0EA]/95 px-8 backdrop-blur">
+                class="sticky top-0 z-30 flex h-16 items-center justify-end border-b border-brand-light bg-brand-pale/95 px-8 backdrop-blur">
 
-                <a href="#"
-                    class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#2B2A2E] transition hover:bg-[#F4F0EA]">
+                <a href="{% url 'my_profile' %}"
+                    class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-brand-darkest transition hover:bg-brand-pale
+                    {% if request.resolver_match.url_name == 'my_profile' %}bg-brand-accent/20{% endif %}">
 
-                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#C7A37E] text-[#2B2A2E]">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-accent text-brand-darkest overflow-hidden">
+                        {% if request.user.profile_image %}
+                        <img src="{{ request.user.profile_image.url }}" class="h-8 w-8 object-cover" alt="">
+                        {% else %}
                         <img src="{% static 'icons/user.svg' %}" class="h-4 w-4 brightness-0" alt="">
+                        {% endif %}
                     </span>
 
-                    <span>Profile</span>
+                    <span>{% if request.user.first_name %}{{ request.user.first_name }}{% else %}Profile{% endif %}</span>
                 </a>
 
             </header>
@@ -488,7 +510,23 @@
             const customerManagementPages = [
                 'customer_management',
                 'customer_contact_management'
+            ];           
+             const testDevelopmentPages = [
+                'test_type_management',
+                'test_management',
+                'test_create',
+                'test_edit'
             ];
+
+            if (testDevelopmentPages.includes(currentPage)) {
+                const menu = document.getElementById('testDevelopmentMenu');
+                const arrow = document.getElementById('testDevelopmentArrow');
+
+                if (menu && arrow) {
+                    menu.classList.remove('hidden');
+                    arrow.classList.add('rotate-90');
+                }
+            }
 
             if (customerManagementPages.includes(currentPage)) {
                 const menu = document.getElementById('customerManagementMenu');

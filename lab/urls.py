@@ -20,6 +20,16 @@ from .views import (
     parent_company_create,
     parent_company_edit,
     parent_company_delete,
+    test_type_management,
+    test_type_create, 
+    test_type_edit,
+    test_type_delete,
+    test_management, 
+    test_create, 
+    test_edit, 
+    test_data, 
+    test_delete,
+
     
 )
 
@@ -45,4 +55,13 @@ urlpatterns = [
     path('parent-companies/create/', parent_company_create, name='parent_company_create'),
     path('parent-companies/<int:pk>/edit/', parent_company_edit, name='parent_company_edit'),
     path('parent-companies/<int:pk>/delete/', parent_company_delete, name='parent_company_delete'),
+    path('test-types/', test_type_management, name='test_type_management'),
+    path('test-types/create/', test_type_create, name='test_type_create'),
+    path('test-types/edit/<int:test_type_id>/', test_type_edit, name='test_type_edit'),
+    path('test-types/delete/<int:test_type_id>/', test_type_delete, name='test_type_delete'),
+    path('tests/', test_management, name='test_management'),
+    path('tests/create/', test_create, name='test_create'),
+    path('tests/<int:pk>/edit/', test_edit, name='test_edit'),
+    path('tests/<int:pk>/data/', test_data, name='test_data'),
+    path('tests/<int:pk>/delete/', test_delete, name='test_delete'),
 ]
