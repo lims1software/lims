@@ -6,8 +6,8 @@ from django.db.models import Q
 from django.forms.models import model_to_dict
 from django.http import JsonResponse
 from accounts.decorators import role_required
-from ..models import TestType, Test
-from ..forms import TestTypeForm, TestForm
+from ..models import TestType, SampleType, Test, TestParameter, TestingUnit
+from ..forms import TestTypeForm, SampleTypeForm, TestForm
 
 
 # ========================= Test Type =========================
@@ -57,6 +57,64 @@ def test_type_delete(request, test_type_id):
     return redirect('test_type_management')
 
 
+# ========================= Sample Type =========================
+@login_required
+def sample_type_management(request):
+    sample_types = SampleType.objects.all().order_by('name')
+    return render(request, 'lab/test_development/sample_type_management.html', {
+        'sample_types': sample_types,
+        'form': SampleTypeForm(),
+    })
+
+
+@login_required
+def sample_type_create(request):
+    if request.method != 'POST':
+        return redirect('sample_type_management')
+    form = SampleTypeForm(request.POST)
+    if form.is_valid():
+        form.save()
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.POST.get('ajax'):
+            return JsonResponse({'success': True, 'message': 'Sample type created successfully.'})
+        messages.success(request, 'Sample type created successfully.')
+        return redirect('sample_type_management')
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.POST.get('ajax'):
+        return JsonResponse({'success': False, 'errors': form.errors.get_json_data()}, status=400)
+    messages.error(request, 'Error creating sample type. Please check the form.')
+    return redirect('sample_type_management')
+
+
+@login_required
+def sample_type_edit(request, sample_type_id):
+    obj = get_object_or_404(SampleType, id=sample_type_id)
+    if request.method != 'POST':
+        return redirect('sample_type_management')
+    form = SampleTypeForm(request.POST, instance=obj)
+    if not form.is_valid():
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.POST.get('ajax'):
+            return JsonResponse({'success': False, 'errors': form.errors.get_json_data()}, status=400)
+        messages.error(request, 'Error updating sample type.')
+        return redirect('sample_type_management')
+    form.save()
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.POST.get('ajax'):
+        return JsonResponse({'success': True, 'message': 'Sample type updated successfully.'})
+    messages.success(request, 'Sample type updated successfully.')
+    return redirect('sample_type_management')
+
+
+@login_required
+def sample_type_delete(request, sample_type_id):
+    obj = get_object_or_404(SampleType, id=sample_type_id)
+    if request.method == 'POST':
+        try:
+            name = obj.name
+            obj.delete()
+            messages.success(request, f'Sample type "{name}" deleted successfully.')
+        except Exception:
+            messages.error(request, 'Cannot delete this sample type as it is in use.')
+    return redirect('sample_type_management')
+
+
 # ========================= Test =========================
 @login_required
 @role_required('test_view')
@@ -80,6 +138,8 @@ def test_management(request):
     return render(request, 'lab/test_development/test_management.html', {
         'page_obj': page_obj,
         'test_types': TestType.objects.all().order_by('name'),
+        'master_parameters': TestParameter.objects.filter(is_active=True).order_by('category', 'parameter_name'),
+        'units': TestingUnit.objects.order_by('name'),
         'form': TestForm(),
         'q': q,
         'type_id': type_id,
@@ -94,7 +154,17 @@ def test_create(request):
         return redirect('test_management')
     form = TestForm(request.POST, request.FILES)
     if form.is_valid():
-        form.save()
+        test_obj = form.save(commit=False)
+        param_names = request.POST.getlist('param_name[]')
+        param_units = request.POST.getlist('param_unit[]')
+        param_reqs = request.POST.getlist('param_requirement[]')
+        params = []
+        for n, u, r in zip(param_names, param_units, param_reqs):
+            if n.strip():
+                params.append({'name': n.strip(), 'unit': u.strip(), 'requirement': r.strip()})
+        test_obj.parameters = params
+        test_obj.save()
+        form.save_m2m()
         return JsonResponse({'success': True, 'message': 'Test created successfully.'})
     return JsonResponse({'success': False, 'errors': form.errors.get_json_data()}, status=400)
 
@@ -107,7 +177,17 @@ def test_edit(request, pk):
         return redirect('test_management')
     form = TestForm(request.POST, request.FILES, instance=obj)
     if form.is_valid():
-        form.save()
+        test_obj = form.save(commit=False)
+        param_names = request.POST.getlist('param_name[]')
+        param_units = request.POST.getlist('param_unit[]')
+        param_reqs = request.POST.getlist('param_requirement[]')
+        params = []
+        for n, u, r in zip(param_names, param_units, param_reqs):
+            if n.strip():
+                params.append({'name': n.strip(), 'unit': u.strip(), 'requirement': r.strip()})
+        test_obj.parameters = params
+        test_obj.save()
+        form.save_m2m()
         return JsonResponse({'success': True, 'message': 'Test updated successfully.'})
     return JsonResponse({'success': False, 'errors': form.errors.get_json_data()}, status=400)
 
@@ -119,7 +199,10 @@ def test_data(request, pk):
     fields = [f for f in TestForm.Meta.fields if f not in ('operators', 'attachment')]
     data = model_to_dict(obj, fields=fields)
     data['operators'] = list(obj.operators.values_list('id', flat=True))
+    data['test_type_name'] = obj.test_type.name if obj.test_type else ''
+    data['laboratory_name'] = obj.laboratory.name if obj.laboratory else ''
     data['attachment_name'] = obj.attachment.name.split('/')[-1] if obj.attachment else ''
+    data['parameters'] = obj.parameters or []
     return JsonResponse(data)
 
 

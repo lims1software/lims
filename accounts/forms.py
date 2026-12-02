@@ -181,9 +181,13 @@ class UserEditForm(UserProfileFieldsMixin, forms.Form):
 class PagePermissionForm(forms.ModelForm):
     class Meta:
         model = PagePermission
-        fields = ["module", "name", "url_name", "description"]
+        fields = ["module", "subgroup", "name", "url_name", "description"]
         widgets = {
             "module": forms.Select(attrs={"class": INPUT_CLASSES}),
+            "subgroup": forms.TextInput(attrs={
+                "class": INPUT_CLASSES,
+                "placeholder": "e.g. Quotation, TRF, Job Cards",
+            }),
             "name": forms.TextInput(attrs={
                 "class": INPUT_CLASSES,
                 "placeholder": "e.g. Create User",

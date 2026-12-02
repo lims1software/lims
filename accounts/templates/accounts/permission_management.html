@@ -1,1009 +1,681 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Permissions{% endblock %}
+{% block title %}Role Permissions{% endblock %}
 {% block page_heading %}Permissions{% endblock %}
 
 {% block content %}
+<div class="space-y-6">
 
-<!-- =============================== Permission Management =============================== -->
-
-<div class="mb-6 flex items-center justify-between">
-
-    <h1 class="text-2xl font-semibold text-brand-darkest">
-        Permissions
-    </h1>
-
-    {% if can_permission_create %}
-    <button type="button" id="openPermissionModal" class="inline-flex items-center gap-2 rounded-xl bg-brand-mid
-                   px-4 py-2.5 text-sm font-medium text-white transition
-                   hover:bg-brand-mid-dark focus:outline-none
-                   focus:ring-2 focus:ring-brand-accent">
-        <img src="{% static 'icons/key-round.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
-        Add Permission
-    </button>
-    {% endif %}
-
-</div>
-
-
-<!-- =============================== Role Selector =============================== -->
-
-<div class="mb-6 rounded-2xl border border-brand-light bg-white p-5 shadow-sm">
-
-    <div class="mb-4 flex items-center gap-3">
-
-        <div class="flex h-9 w-9 items-center justify-center
-                    rounded-lg bg-brand-accent/20">
-
-            <img src="{% static 'icons/shield-check.svg' %}" class="h-4 w-4" alt="">
-
+    <!-- =============================== Header & Controls =============================== -->
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-brand-darkest tracking-tight">
+                Role Permissions
+            </h1>
+            <p class="text-sm text-brand-mid mt-0.5">
+                Manage granular system permissions and module actions for each user role.
+            </p>
         </div>
 
-        <h2 class="text-sm font-semibold text-brand-darkest">
-            Select Role
-        </h2>
-
-    </div>
-
-
-    <form method="get">
-
-        <select name="role" onchange="this.form.submit()" class="w-full max-w-md rounded-xl border border-brand-light
-                   bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest
-                   transition focus:border-brand-accent
-                   focus:outline-none focus:ring-2
-                   focus:ring-brand-accent/30">
-
-            <option value="">
-                Select a role
-            </option>
-
-            {% for role in roles %}
-
-            <option value="{{ role.id }}" {% if selected_role and selected_role.id == role.id %}selected{% endif %}>
-                {{ role.name }}
-            </option>
-
-            {% endfor %}
-
-        </select>
-
-    </form>
-
-</div>
-
-
-{% if selected_role %}
-
-<!-- =============================== Permissions List =============================== -->
-
-<div class="overflow-hidden rounded-2xl border border-brand-light
-            bg-white shadow-sm">
-
-    <div class="flex items-center justify-between
-                border-b border-brand-light
-                bg-brand-soft px-5 py-3.5">
-
-        <h2 class="text-sm font-semibold text-brand-mid">
-            {{ selected_role.name }} Permissions
-        </h2>
-
-        <span class="rounded-lg bg-white px-3 py-1.5
-                     text-xs font-medium text-brand-mid">
-
-            {% if permissions %}
-            {{ permissions|length }} permissions
-            {% else %}
-            0 permissions
-            {% endif %}
-
-        </span>
-
-    </div>
-
-
-    <form method="post">
-
-        {% csrf_token %}
-
-        <input type="hidden" name="action" value="assign_permissions">
-
-        <input type="hidden" name="role_id" value="{{ selected_role.id }}">
-
-
-        {% regroup permissions by module as module_list %}
-
-        {% if permissions %}
-
-        <div class="divide-y divide-brand-light/70">
-
-            {% for module in module_list %}
-
-            <div class="p-5">
-
-                <!-- Module Header -->
-
-                <div class="mb-4 flex items-center justify-between">
-
-                    <div class="flex items-center gap-3">
-
-                        <div class="flex h-9 w-9 shrink-0
-                                    items-center justify-center rounded-full
-                                    bg-brand-accent/25">
-
-                            {% if module.grouper.name == "User Management" %}
-
-                            <img src="{% static 'icons/users.svg' %}" class="h-4 w-4" alt="">
-
-                            {% elif module.grouper.name == "Role Management" %}
-
-                            <img src="{% static 'icons/shield-check.svg' %}" class="h-4 w-4" alt="">
-
-                            {% elif module.grouper.name == "Settings" %}
-
-                            <img src="{% static 'icons/key-round.svg' %}" class="h-4 w-4" alt="">
-
-                            {% else %}
-
-                            <img src="{% static 'icons/layout-dashboard.svg' %}" class="h-4 w-4" alt="">
-
-                            {% endif %}
-
-                        </div>
-
-                        <h3 class="text-sm font-medium text-brand-darkest">
-                            {{ module.grouper.name|default:"Other" }}
-                        </h3>
-
-                    </div>
-
-
-                    <!-- Select All -->
-
-                    <label class="flex cursor-pointer items-center gap-2
-                                  text-xs font-medium text-brand-mid">
-
-                        <input type="checkbox" class="module-select-all h-4 w-4 rounded
-                                   border-brand-light text-brand-mid
-                                   focus:ring-brand-accent" data-module="{{ forloop.counter }}">
-
-                        Select All
-
-                    </label>
-
-                </div>
-
-
-                <!-- Permissions -->
-
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-
-                    {% for permission in module.list %}
-
-                    <div class="permission-item flex items-center gap-3
-                               rounded-xl border border-brand-light
-                               bg-brand-white p-4 transition
-                               hover:border-brand-accent
-                               hover:bg-brand-soft">
-
-                        <input type="checkbox" name="permissions" value="{{ permission.id }}"
-                            class="permission-checkbox h-4 w-4 shrink-0 rounded border-brand-light text-brand-mid focus:ring-brand-accent"
-                            data-module="{{ forloop.parentloop.counter }}" {% if permission.id in selected_permissions %}checked{% endif %}>
-                        <div class="min-w-0 flex-1">
-
-                            <h4 class="text-sm font-medium text-brand-darkest">
-                                {{ permission.name }}
-                            </h4>
-
-                            <p class="mt-1 truncate text-xs text-brand-mid">
-                                {{ permission.url_name }}
-                            </p>
-
-                        </div>
-
-
-                        <!-- Permission Actions -->
-
-                        <div class="flex shrink-0 items-center gap-1">
-
-                            {% if can_permission_edit %}
-
-                            <button type="button" class="edit-permission-button flex h-8 w-8
-                                           items-center justify-center
-                                           rounded-lg transition
-                                           hover:bg-brand-pale"
-                                data-edit-url="{% url 'permission_edit' permission.id %}"
-                                data-module="{{ permission.module_id }}" data-name="{{ permission.name }}"
-                                data-url-name="{{ permission.url_name }}"
-                                data-description="{{ permission.description|default:'' }}" title="Edit">
-
-                                <img src="{% static 'icons/pencil.svg' %}" class="h-4 w-4 opacity-70" alt="Edit">
-
-                            </button>
-
-                            {% endif %}
-
-
-                            {% if can_permission_delete %}
-
-                            <button type="button"
-                                class="delete-permission-button flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-red-50"
-                                data-delete-url="{% url 'permission_delete' permission.id %}" title="Delete">
-
-                                <img src="{% static 'icons/trash-2.svg' %}" class="h-4 w-4 opacity-70" alt="Delete">
-
-                            </button>
-
-                            {% endif %}
-
-                        </div>
-
-                    </div>
-
-                    {% endfor %}
-
-                </div>
-
-            </div>
-
-            {% endfor %}
-
-        </div>
-
-        {% else %}
-
-        <!-- No Permissions -->
-
-        <div class="px-5 py-10 text-center">
-
-            <div class="mx-auto flex h-10 w-10 items-center justify-center
-                        rounded-full bg-brand-accent/20">
-
-                <img src="{% static 'icons/key-round.svg' %}" class="h-5 w-5" alt="">
-
-            </div>
-
-            <h3 class="mt-3 text-sm font-semibold text-brand-darkest">
-                No permissions found.
-            </h3>
-
-        </div>
-
-        {% endif %}
-
-
-        {% if permissions %}
-
-        <!-- Footer -->
-
-        <div class="flex justify-end border-t border-brand-light
-                    bg-brand-soft px-5 py-4">
-
-            <button type="submit" class="inline-flex items-center gap-2 rounded-xl
-                       bg-brand-mid px-5 py-2.5 text-sm font-medium
-                       text-white transition hover:bg-brand-mid-dark
-                       focus:outline-none focus:ring-2
-                       focus:ring-brand-accent">
-
-                <img src="{% static 'icons/shield-check.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
-
-                Save Permissions
-
-            </button>
-
-        </div>
-
-        {% endif %}
-
-    </form>
-
-</div>
-
-
-{% else %}
-
-<!-- =============================== No Role Selected =============================== -->
-
-<div class="rounded-2xl border border-brand-light bg-white
-            px-5 py-10 text-center shadow-sm">
-
-    <div class="mx-auto flex h-10 w-10 items-center justify-center
-                rounded-full bg-brand-accent/20">
-
-        <img src="{% static 'icons/shield-check.svg' %}" class="h-5 w-5" alt="">
-
-    </div>
-
-    <h3 class="mt-3 text-sm font-semibold text-brand-darkest">
-        Select a role
-    </h3>
-
-</div>
-
-{% endif %}
-
-
-<!-- =============================== Add / Edit Permission Modal =============================== -->
-
-<div id="permissionModal" class="fixed inset-0 z-50 hidden items-center justify-center
-           bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
-
-    <div class="w-full max-w-lg overflow-hidden rounded-2xl
-                border border-brand-light bg-white shadow-2xl">
-
-
-        <!-- Modal Header -->
-
-        <div class="flex items-center justify-between
-                    border-b border-brand-light px-6 py-4">
-
-            <h2 id="permissionModalTitle" class="text-lg font-semibold text-brand-darkest">
+        <div class="flex items-center gap-3">
+            {% if can_permission_create %}
+            <button type="button" id="openPermissionModal" class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent shadow-sm">
+                <img src="{% static 'icons/key-round.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
                 Add Permission
-            </h2>
-
-            <button type="button" id="closePermissionModal" class="flex h-8 w-8 items-center justify-center
-                       rounded-lg transition hover:bg-brand-pale">
-
-                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
-
             </button>
+            {% endif %}
+        </div>
+    </div>
 
+    <!-- =============================== Role Selector Bar =============================== -->
+    <div class="rounded-2xl border border-brand-light bg-white p-5 shadow-sm">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div class="flex items-center gap-3 flex-1 max-w-md">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-accent/20 text-brand-mid">
+                    <img src="{% static 'icons/shield-check.svg' %}" class="h-5 w-5" alt="">
+                </div>
+                <div class="w-full">
+                    <label for="role-select" class="block text-xs font-semibold uppercase tracking-wider text-brand-mid mb-1">
+                        Select Role to Configure
+                    </label>
+                    <form method="get" id="roleSelectForm">
+                        <select id="role-select" name="role" onchange="this.form.submit()" class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2 text-sm font-medium text-brand-darkest transition focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/30 cursor-pointer shadow-sm">
+                            <option value="">-- Choose a Role --</option>
+                            {% for r in roles %}
+                            <option value="{{ r.id }}" {% if selected_role and selected_role.id == r.id %}selected{% endif %}>
+                                {{ r.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </div>
+            </div>
+
+            {% if selected_role %}
+            <!-- Fast Search & Bulk Action Bar -->
+            <div class="flex items-center gap-3 flex-wrap">
+                <div class="relative min-w-[240px]">
+                    <input type="text" id="permissionFilterInput" placeholder="Filter permissions..." class="w-full rounded-xl border border-brand-light bg-brand-soft/50 pl-9 pr-3.5 py-2 text-xs text-brand-darkest placeholder-brand-mid/60 focus:bg-white focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/30 transition shadow-sm">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                        <svg class="h-3.5 w-3.5 text-brand-mid" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                </div>
+
+                <button type="button" id="selectAllGlobalBtn" class="px-3 py-2 text-xs font-medium text-brand-darkest bg-brand-soft hover:bg-brand-pale rounded-xl border border-brand-light transition">
+                    Select All
+                </button>
+                <button type="button" id="deselectAllGlobalBtn" class="px-3 py-2 text-xs font-medium text-brand-mid hover:text-brand-darkest bg-brand-soft hover:bg-brand-pale rounded-xl border border-brand-light transition">
+                    Deselect All
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if selected_role %}
+    <!-- =============================== Permissions Matrix Card =============================== -->
+    <div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+        
+        <!-- Top Toolbar -->
+        <div class="flex flex-wrap items-center justify-between border-b border-brand-light bg-brand-soft px-6 py-4 gap-3">
+            <div class="flex items-center gap-3">
+                <span class="inline-flex h-3 w-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100"></span>
+                <h2 class="text-base font-semibold text-brand-darkest">
+                    Permissions for <span class="text-brand-mid uppercase font-bold">{{ selected_role.name }}</span>
+                </h2>
+                <span id="activeCountBadge" class="rounded-full bg-white px-3 py-0.5 text-xs font-medium text-brand-mid border border-brand-light shadow-xs">
+                    {{ selected_permissions|length }} / {{ all_permissions_count }} enabled
+                </span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="document.getElementById('permissionsForm').submit();" class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-5 py-2 text-sm font-medium text-white transition hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent shadow-sm">
+                    <img src="{% static 'icons/shield-check.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
+                    Save Permissions
+                </button>
+            </div>
         </div>
 
-
-        <!-- Modal Form -->
-
-        <form id="permissionCreateForm" method="post" action="{% url 'permission_management' %}" class="space-y-4 p-6">
-
+        <form method="post" id="permissionsForm" action="{% url 'permission_management' %}?role={{ selected_role.id }}">
             {% csrf_token %}
+            <input type="hidden" name="action" value="assign_permissions">
+            <input type="hidden" name="role_id" value="{{ selected_role.id }}">
 
-            <input type="hidden" name="action" id="permissionFormAction" value="create_permission">
+            <div class="divide-y divide-brand-light/60 p-6 space-y-8">
+                {% for mod_item in modules_data %}
+                <div class="module-block pt-6 first:pt-0" data-module-name="{{ mod_item.module.name|lower }}">
+                    
+                    <!-- Module Row Header (Matches user's screenshot e.g. [ ] Jobs) -->
+                    <div class="mb-5 flex items-center justify-between">
+                        <label class="group flex items-center gap-3 cursor-pointer select-none">
+                            <input type="checkbox" 
+                                   class="module-checkbox h-5 w-5 rounded border-2 border-brand-light/80 text-brand-mid focus:ring-brand-accent transition cursor-pointer"
+                                   data-module-id="{{ mod_item.module.id }}">
+                            <span class="text-lg font-bold text-brand-darkest group-hover:text-brand-accent transition">
+                                {{ mod_item.module.name }}
+                            </span>
+                        </label>
 
+                        <span class="module-status-badge text-xs font-medium text-brand-mid/80 bg-brand-soft/70 px-2.5 py-1 rounded-lg">
+                            <span class="mod-checked-count">0</span> / {{ mod_item.all_permissions|length }} active
+                        </span>
+                    </div>
 
-            <!-- Module -->
+                    <!-- Subgroups List -->
+                    <div class="space-y-6 pl-2 sm:pl-4">
+                        {% for sub in mod_item.subgroups %}
+                        <div class="subgroup-block border-l-2 border-brand-accent/30 pl-4 py-1" data-subgroup-name="{{ sub.name|lower }}">
+                            
+                            <!-- Subgroup Header (e.g. [ ] Quotation, [ ] TRF, [ ] Testing Jobs) -->
+                            <div class="mb-3 flex items-center gap-2">
+                                <label class="group flex items-center gap-2.5 cursor-pointer select-none">
+                                    <input type="checkbox" 
+                                           class="subgroup-checkbox h-4 w-4 rounded border-brand-light text-brand-mid focus:ring-brand-accent transition cursor-pointer"
+                                           data-module-id="{{ mod_item.module.id }}"
+                                           data-subgroup="{{ sub.name }}">
+                                    <span class="text-sm font-semibold text-brand-darkest group-hover:text-brand-accent transition">
+                                        {{ sub.name }}
+                                    </span>
+                                </label>
+                            </div>
 
-            <div>
+                            <!-- 4-Column Permissions Grid (Exactly matching the screenshot) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-3 pt-1">
+                                {% for permission in sub.permissions %}
+                                <div class="permission-item flex items-center justify-between group rounded-lg px-2 py-1.5 -mx-2 hover:bg-brand-soft/60 transition"
+                                     data-perm-name="{{ permission.name|lower }}"
+                                     data-perm-url="{{ permission.url_name|lower }}">
+                                    
+                                    <label class="flex items-center gap-2.5 cursor-pointer select-none flex-1 min-w-0">
+                                        <input type="checkbox" 
+                                               name="permissions" 
+                                               value="{{ permission.id }}"
+                                               class="permission-checkbox h-4 w-4 rounded border-brand-light text-brand-mid focus:ring-brand-accent transition cursor-pointer shrink-0"
+                                               data-module-id="{{ mod_item.module.id }}"
+                                               data-subgroup="{{ sub.name }}"
+                                               {% if permission.id in selected_permissions %}checked{% endif %}>
+                                        
+                                        <span class="text-[13px] font-medium text-[#5c1d24] group-hover:text-brand-darkest transition truncate" title="{{ permission.name }} ({{ permission.url_name }})">
+                                            {{ permission.name }}
+                                        </span>
+                                    </label>
 
-                <label class="mb-1 block text-sm font-medium text-brand-darkest">
-                    Module
-                </label>
+                                    <!-- Quick Edit / Delete Buttons on Hover (Admin only) -->
+                                    <div class="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 shrink-0 ml-1">
+                                        {% if can_permission_edit %}
+                                        <button type="button" 
+                                                class="edit-permission-button p-1 text-brand-mid hover:text-brand-darkest hover:bg-brand-pale rounded transition"
+                                                data-edit-url="{% url 'permission_edit' permission.id %}"
+                                                data-module="{{ permission.module_id }}"
+                                                data-subgroup="{{ permission.subgroup }}"
+                                                data-name="{{ permission.name }}"
+                                                data-url-name="{{ permission.url_name }}"
+                                                data-description="{{ permission.description|default:'' }}"
+                                                title="Edit Permission">
+                                            <img src="{% static 'icons/pencil.svg' %}" class="h-3 w-3" alt="">
+                                        </button>
+                                        {% endif %}
+                                        {% if can_permission_delete %}
+                                        <button type="button" 
+                                                class="delete-permission-button p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition"
+                                                data-delete-url="{% url 'permission_delete' permission.id %}"
+                                                title="Delete Permission">
+                                            <img src="{% static 'icons/trash-2.svg' %}" class="h-3 w-3" alt="">
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
 
-                {{ permission_form.module }}
+                        </div>
+                        {% endfor %}
+                    </div>
 
-                <p data-form-error="module" class="mt-1 hidden text-xs text-red-600"></p>
-
+                </div>
+                {% endfor %}
             </div>
 
-
-            <!-- Permission Name -->
-
-            <div>
-
-                <label class="mb-1 block text-sm font-medium text-brand-darkest">
-                    Permission Name
-                </label>
-
-                {{ permission_form.name }}
-
-                <p data-form-error="name" class="mt-1 hidden text-xs text-red-600"></p>
-
-            </div>
-
-
-            <!-- URL Name -->
-
-            <div>
-
-                <label class="mb-1 block text-sm font-medium text-brand-darkest">
-                    URL Name
-                </label>
-
-                {{ permission_form.url_name }}
-
-                <p data-form-error="url_name" class="mt-1 hidden text-xs text-red-600"></p>
-
-            </div>
-
-
-            <!-- Description -->
-
-            <div>
-
-                <label class="mb-1 block text-sm font-medium text-brand-darkest">
-                    Description
-                </label>
-
-                {{ permission_form.description }}
-
-                <p data-form-error="description" class="mt-1 hidden text-xs text-red-600"></p>
-
-            </div>
-
-
-            <!-- General Error -->
-
-            <div id="permissionFormGeneralError" class="hidden rounded-xl border border-red-200
-                       bg-red-50 px-4 py-3 text-sm text-red-600"></div>
-
-
-            <!-- Buttons -->
-
-            <div class="flex justify-end gap-3
-                        border-t border-brand-light pt-4">
-
-                <button type="button" id="cancelPermissionModal" class="rounded-xl border border-brand-light
-                           px-4 py-2.5 text-sm font-medium
-                           text-brand-mid transition
-                           hover:bg-brand-pale">
-                    Cancel
-                </button>
-
-                <button type="submit" id="createPermissionButton" class="rounded-xl bg-brand-mid px-5 py-2.5
-                           text-sm font-medium text-white transition
-                           hover:bg-brand-mid-dark">
-                    Create Permission
-                </button>
-
+            <!-- Sticky Bottom Bar -->
+            <div class="sticky bottom-0 flex items-center justify-between border-t border-brand-light bg-brand-soft/95 backdrop-blur-sm px-6 py-4 shadow-lg">
+                <div class="text-xs text-brand-mid font-medium">
+                    Changes take effect immediately upon saving.
+                </div>
+                <div class="flex items-center gap-3">
+                    <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent shadow-md">
+                        <img src="{% static 'icons/shield-check.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
+                        Save Permissions
+                    </button>
+                </div>
             </div>
 
         </form>
 
     </div>
 
+    {% else %}
+    <!-- =============================== No Role Selected Empty State =============================== -->
+    <div class="rounded-2xl border border-dashed border-brand-light bg-white px-6 py-16 text-center shadow-xs">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-accent/20">
+            <img src="{% static 'icons/shield-check.svg' %}" class="h-7 w-7 text-brand-mid" alt="">
+        </div>
+        <h3 class="mt-4 text-base font-semibold text-brand-darkest">
+            No Role Selected
+        </h3>
+        <p class="mt-1 text-sm text-brand-mid max-w-sm mx-auto">
+            Please choose a role from the dropdown above to view, modify, and assign permissions.
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+
+
+<!-- =============================== Add / Edit Permission Modal =============================== -->
+<div id="permissionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
+        
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 id="permissionModalTitle" class="text-lg font-semibold text-brand-darkest">
+                Add Permission
+            </h2>
+            <button type="button" id="closePermissionModal" class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+
+        <!-- Modal Form -->
+        <form id="permissionCreateForm" method="post" action="{% url 'permission_management' %}" class="space-y-4 p-6">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="permissionFormAction" value="create_permission">
+
+            <!-- Module -->
+            <div>
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">Module</label>
+                {{ permission_form.module }}
+                <p data-form-error="module" class="mt-1 hidden text-xs text-red-600"></p>
+            </div>
+
+            <!-- Subgroup -->
+            <div>
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">Subgroup</label>
+                {{ permission_form.subgroup }}
+                <p data-form-error="subgroup" class="mt-1 hidden text-xs text-red-600"></p>
+            </div>
+
+            <!-- Permission Name -->
+            <div>
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">Permission Name</label>
+                {{ permission_form.name }}
+                <p data-form-error="name" class="mt-1 hidden text-xs text-red-600"></p>
+            </div>
+
+            <!-- URL Name -->
+            <div>
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">URL Name / Code</label>
+                {{ permission_form.url_name }}
+                <p data-form-error="url_name" class="mt-1 hidden text-xs text-red-600"></p>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">Description</label>
+                {{ permission_form.description }}
+                <p data-form-error="description" class="mt-1 hidden text-xs text-red-600"></p>
+            </div>
+
+            <!-- General Error -->
+            <div id="permissionFormGeneralError" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"></div>
+
+            <!-- Buttons -->
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
+                <button type="button" id="cancelPermissionModal" class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid transition hover:bg-brand-pale">
+                    Cancel
+                </button>
+                <button type="submit" id="createPermissionButton" class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
+                    Save Permission
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- =============================== Delete Confirmation Modal =============================== -->
+<div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-md overflow-hidden rounded-2xl border border-brand-light bg-white p-6 shadow-2xl">
+        <h3 class="text-lg font-bold text-brand-darkest">Delete Permission</h3>
+        <p class="text-sm text-brand-mid mt-2">Are you sure you want to permanently delete this permission? This action cannot be undone.</p>
+        <form id="deleteConfirmForm" method="post" action="" class="mt-6 flex justify-end gap-3">
+            {% csrf_token %}
+            <button type="button" id="cancelDeleteModal" class="rounded-xl border border-brand-light px-4 py-2 text-sm font-medium text-brand-mid hover:bg-brand-pale transition">
+                Cancel
+            </button>
+            <button type="submit" class="rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition">
+                Delete
+            </button>
+        </form>
+    </div>
 </div>
 
 
 <!-- =============================== JavaScript =============================== -->
-
 <script>
+document.addEventListener("DOMContentLoaded", function () {
 
+    /* =========================================================================
+       1. HIERARCHICAL CHECKBOX LOGIC (Module -> Subgroup -> Permission)
+       ========================================================================= */
 
-    /* =============================== Modal Elements =============================== */
+    function updateSubgroupState(moduleId, subgroupName) {
+        const subCheck = document.querySelector(`.subgroup-checkbox[data-module-id="${moduleId}"][data-subgroup="${subgroupName}"]`);
+        if (!subCheck) return;
 
-    const permissionModal =
-        document.getElementById("permissionModal");
+        const permCheckboxes = Array.from(document.querySelectorAll(
+            `.permission-checkbox[data-module-id="${moduleId}"][data-subgroup="${subgroupName}"]`
+        ));
 
-    const permissionCreateForm =
-        document.getElementById("permissionCreateForm");
+        if (!permCheckboxes.length) return;
 
-    const openPermissionButton =
-        document.getElementById("openPermissionModal");
-
-    const closePermissionButton =
-        document.getElementById("closePermissionModal");
-
-    const cancelPermissionButton =
-        document.getElementById("cancelPermissionModal");
-
-    const permissionModalTitle =
-        document.getElementById("permissionModalTitle");
-
-    const permissionFormAction =
-        document.getElementById("permissionFormAction");
-
-    const createPermissionButton =
-        document.getElementById("createPermissionButton");
-
-    const generalError =
-        document.getElementById("permissionFormGeneralError");
-
-
-    /* =============================== Open Modal =============================== */
-
-    function openPermissionModal() {
-
-        if (!permissionModal) return;
-
-        permissionModal.classList.remove("hidden");
-        permissionModal.classList.add("flex");
-
-        document.body.classList.add("overflow-hidden");
-
+        const checkedCount = permCheckboxes.filter(c => c.checked).length;
+        if (checkedCount === 0) {
+            subCheck.checked = false;
+            subCheck.indeterminate = false;
+        } else if (checkedCount === permCheckboxes.length) {
+            subCheck.checked = true;
+            subCheck.indeterminate = false;
+        } else {
+            subCheck.checked = false;
+            subCheck.indeterminate = true;
+        }
     }
 
+    function updateModuleState(moduleId) {
+        const modCheck = document.querySelector(`.module-checkbox[data-module-id="${moduleId}"]`);
+        if (!modCheck) return;
 
-    /* =============================== Close Modal =============================== */
+        const permCheckboxes = Array.from(document.querySelectorAll(
+            `.permission-checkbox[data-module-id="${moduleId}"]`
+        ));
 
-    function closePermissionModal() {
+        if (!permCheckboxes.length) return;
 
-        if (!permissionModal) return;
-
-        permissionModal.classList.add("hidden");
-        permissionModal.classList.remove("flex");
-
-        document.body.classList.remove("overflow-hidden");
-
-        clearPermissionErrors();
-
-        resetPermissionForm();
-
-    }
-
-
-    /* =============================== Open Add Permission =============================== */
-
-    function openAddPermissionModal() {
-
-        if (!permissionCreateForm) return;
-
-        permissionCreateForm.reset();
-
-        permissionCreateForm.setAttribute(
-            "action",
-            "{% url 'permission_management' %}"
-        );
-
-        permissionFormAction.value =
-            "create_permission";
-
-        permissionModalTitle.textContent =
-            "Add Permission";
-
-        createPermissionButton.textContent =
-            "Create Permission";
-
-        clearPermissionErrors();
-
-        openPermissionModal();
-
-    }
-
-
-    /* =============================== Open Edit Permission =============================== */
-
-    function openEditPermissionModal(button) {
-
-        if (!permissionCreateForm) return;
-
-        permissionCreateForm.reset();
-
-        clearPermissionErrors();
-
-        permissionCreateForm.setAttribute(
-            "action",
-            button.dataset.editUrl
-        );
-
-        permissionFormAction.value =
-            "edit_permission";
-
-        permissionModalTitle.textContent =
-            "Edit Permission";
-
-        createPermissionButton.textContent =
-            "Update Permission";
-
-
-        const moduleField =
-            permissionCreateForm.querySelector(
-                '[name="module"]'
-            );
-
-        const nameField =
-            permissionCreateForm.querySelector(
-                '[name="name"]'
-            );
-
-        const urlNameField =
-            permissionCreateForm.querySelector(
-                '[name="url_name"]'
-            );
-
-        const descriptionField =
-            permissionCreateForm.querySelector(
-                '[name="description"]'
-            );
-
-
-        if (moduleField) {
-            moduleField.value =
-                button.dataset.module || "";
+        const checkedCount = permCheckboxes.filter(c => c.checked).length;
+        if (checkedCount === 0) {
+            modCheck.checked = false;
+            modCheck.indeterminate = false;
+        } else if (checkedCount === permCheckboxes.length) {
+            modCheck.checked = true;
+            modCheck.indeterminate = false;
+        } else {
+            modCheck.checked = false;
+            modCheck.indeterminate = true;
         }
 
-        if (nameField) {
-            nameField.value =
-                button.dataset.name || "";
+        // Update module badge
+        const block = modCheck.closest('.module-block');
+        if (block) {
+            const countEl = block.querySelector('.mod-checked-count');
+            if (countEl) countEl.textContent = checkedCount;
+        }
+    }
+
+    function refreshAllCounts() {
+        // Update global count badge
+        const allPerms = document.querySelectorAll('.permission-checkbox');
+        const checkedPerms = document.querySelectorAll('.permission-checkbox:checked');
+        const badge = document.getElementById('activeCountBadge');
+        if (badge) {
+            badge.textContent = `${checkedPerms.length} / ${allPerms.length} enabled`;
         }
 
-        if (urlNameField) {
-            urlNameField.value =
-                button.dataset.urlName || "";
-        }
-
-        if (descriptionField) {
-            descriptionField.value =
-                button.dataset.description || "";
-        }
-
-
-        openPermissionModal();
-
+        // Update each module
+        document.querySelectorAll('.module-checkbox').forEach(function (modCheck) {
+            const modId = modCheck.dataset.moduleId;
+            // Update all its subgroups
+            document.querySelectorAll(`.subgroup-checkbox[data-module-id="${modId}"]`).forEach(function (subCheck) {
+                updateSubgroupState(modId, subCheck.dataset.subgroup);
+            });
+            updateModuleState(modId);
+        });
     }
 
-
-    /* =============================== Reset Form =============================== */
-
-    function resetPermissionForm() {
-
-        if (!permissionCreateForm) return;
-
-        permissionCreateForm.reset();
-
-        permissionCreateForm.setAttribute(
-            "action",
-            "{% url 'permission_management' %}"
-        );
-
-        permissionFormAction.value =
-            "create_permission";
-
-        permissionModalTitle.textContent =
-            "Add Permission";
-
-        createPermissionButton.textContent =
-            "Create Permission";
-
-    }
-
-
-    /* =============================== Open / Close Buttons =============================== */
-
-    if (openPermissionButton) {
-
-        openPermissionButton.addEventListener(
-            "click",
-            openAddPermissionModal
-        );
-
-    }
-
-
-    if (closePermissionButton) {
-
-        closePermissionButton.addEventListener(
-            "click",
-            closePermissionModal
-        );
-
-    }
-
-
-    if (cancelPermissionButton) {
-
-        cancelPermissionButton.addEventListener(
-            "click",
-            closePermissionModal
-        );
-
-    }
-
-
-    if (permissionModal) {
-
-        permissionModal.addEventListener(
-            "click",
-            function (event) {
-
-                if (event.target === permissionModal) {
-                    closePermissionModal();
-                }
-
-            }
-        );
-
-    }
-
-
-    /* =============================== Select All =============================== */
-
-    document.querySelectorAll(
-        ".module-select-all"
-    ).forEach(function (selectAll) {
-
-        selectAll.addEventListener(
-            "change",
-            function () {
-
-                const moduleId =
-                    this.dataset.module;
-
-                document
-                    .querySelectorAll(
-                        `.permission-checkbox[data-module="${moduleId}"]`
-                    )
-                    .forEach(function (checkbox) {
-
-                        checkbox.checked =
-                            selectAll.checked;
-
-                    });
-
-            }
-        );
-
-    });
-
-
-    /* =============================== Individual Checkbox =============================== */
-
-    document.querySelectorAll(
-        ".permission-checkbox"
-    ).forEach(function (checkbox) {
-
-        checkbox.addEventListener(
-            "change",
-            function () {
-
-                const moduleId =
-                    this.dataset.module;
-
-                const moduleCheckbox =
-                    document.querySelector(
-                        `.module-select-all[data-module="${moduleId}"]`
-                    );
-
-                const permissions =
-                    document.querySelectorAll(
-                        `.permission-checkbox[data-module="${moduleId}"]`
-                    );
-
-                if (!moduleCheckbox) return;
-
-                moduleCheckbox.checked =
-                    Array.from(permissions).every(
-                        function (item) {
-                            return item.checked;
-                        }
-                    );
-
-            }
-        );
-
-    });
-
-
-    /* =============================== Initial Select All State =============================== */
-
-    document.querySelectorAll(
-        ".module-select-all"
-    ).forEach(function (selectAll) {
-
-        const moduleId =
-            selectAll.dataset.module;
-
-        const permissions =
-            document.querySelectorAll(
-                `.permission-checkbox[data-module="${moduleId}"]`
-            );
-
-        if (permissions.length) {
-
-            selectAll.checked =
-                Array.from(permissions).every(
-                    function (checkbox) {
-                        return checkbox.checked;
-                    }
-                );
-
-        }
-
-    });
-
-
-    /* =============================== Clear Errors =============================== */
-
-    function clearPermissionErrors() {
-
-        document
-            .querySelectorAll("[data-form-error]")
-            .forEach(function (element) {
-
-                element.textContent = "";
-                element.classList.add("hidden");
-
+    // Module Checkbox Event (Select/Deselect whole module)
+    document.querySelectorAll('.module-checkbox').forEach(function (modCheck) {
+        modCheck.addEventListener('change', function () {
+            const modId = this.dataset.moduleId;
+            const isChecked = this.checked;
+
+            // Set all subgroups in this module
+            document.querySelectorAll(`.subgroup-checkbox[data-module-id="${modId}"]`).forEach(function (sub) {
+                sub.checked = isChecked;
+                sub.indeterminate = false;
             });
 
+            // Set all permissions in this module
+            document.querySelectorAll(`.permission-checkbox[data-module-id="${modId}"]`).forEach(function (perm) {
+                perm.checked = isChecked;
+            });
 
-        if (generalError) {
-
-            generalError.textContent = "";
-            generalError.classList.add("hidden");
-
-        }
-
-    }
-
-
-    /* =============================== Edit Buttons =============================== */
-
-    document.querySelectorAll(
-        ".edit-permission-button"
-    ).forEach(function (button) {
-
-        button.addEventListener(
-            "click",
-            function () {
-
-                openEditPermissionModal(this);
-
-            }
-        );
-
+            refreshAllCounts();
+        });
     });
 
+    // Subgroup Checkbox Event (Select/Deselect subgroup)
+    document.querySelectorAll('.subgroup-checkbox').forEach(function (subCheck) {
+        subCheck.addEventListener('change', function () {
+            const modId = this.dataset.moduleId;
+            const subName = this.dataset.subgroup;
+            const isChecked = this.checked;
 
-    /* =============================== Create / Edit Permission =============================== */
+            document.querySelectorAll(
+                `.permission-checkbox[data-module-id="${modId}"][data-subgroup="${subName}"]`
+            ).forEach(function (perm) {
+                perm.checked = isChecked;
+            });
 
-    if (permissionCreateForm) {
+            updateModuleState(modId);
+            refreshAllCounts();
+        });
+    });
 
-        permissionCreateForm.addEventListener(
-            "submit",
-            function (event) {
+    // Individual Permission Checkbox Event
+    document.querySelectorAll('.permission-checkbox').forEach(function (permCheck) {
+        permCheck.addEventListener('change', function () {
+            const modId = this.dataset.moduleId;
+            const subName = this.dataset.subgroup;
 
-                event.preventDefault();
+            updateSubgroupState(modId, subName);
+            updateModuleState(modId);
+            refreshAllCounts();
+        });
+    });
 
-                clearPermissionErrors();
+    // Global Select All / Deselect All
+    const selectAllBtn = document.getElementById('selectAllGlobalBtn');
+    const deselectAllBtn = document.getElementById('deselectAllGlobalBtn');
 
-                createPermissionButton.disabled = true;
+    if (selectAllBtn) {
+        selectAllBtn.addEventListener('click', function () {
+            document.querySelectorAll('.permission-checkbox').forEach(c => c.checked = true);
+            refreshAllCounts();
+        });
+    }
 
-                createPermissionButton.classList.add(
-                    "opacity-70"
-                );
+    if (deselectAllBtn) {
+        deselectAllBtn.addEventListener('click', function () {
+            document.querySelectorAll('.permission-checkbox').forEach(c => c.checked = false);
+            refreshAllCounts();
+        });
+    }
+
+    // Run initial state calculation
+    refreshAllCounts();
 
 
-                const formData =
-                    new FormData(permissionCreateForm);
+    /* =========================================================================
+       2. LIVE SEARCH / FILTER PERMISSIONS
+       ========================================================================= */
+    const filterInput = document.getElementById('permissionFilterInput');
+    if (filterInput) {
+        filterInput.addEventListener('input', function () {
+            const query = this.value.trim().toLowerCase();
 
+            document.querySelectorAll('.module-block').forEach(function (modBlock) {
+                let modHasMatch = false;
 
-                fetch(
-                    permissionCreateForm.getAttribute("action"),
-                    {
-                        method: "POST",
-                        body: formData,
-                        headers: {
-                            "X-Requested-With": "XMLHttpRequest"
+                modBlock.querySelectorAll('.subgroup-block').forEach(function (subBlock) {
+                    let subHasMatch = false;
+
+                    subBlock.querySelectorAll('.permission-item').forEach(function (item) {
+                        const name = item.dataset.permName || '';
+                        const url = item.dataset.permUrl || '';
+                        const match = query === '' || name.includes(query) || url.includes(query);
+
+                        if (match) {
+                            item.style.display = '';
+                            subHasMatch = true;
+                        } else {
+                            item.style.display = 'none';
                         }
-                    }
-                )
-
-                    .then(function (response) {
-
-                        return response.json()
-                            .then(function (data) {
-
-                                return {
-                                    ok: response.ok,
-                                    data: data
-                                };
-
-                            });
-
-                    })
-
-                    .then(function (result) {
-
-                        if (
-                            !result.ok ||
-                            !result.data.success
-                        ) {
-
-                            const errors =
-                                result.data.errors || {};
-
-
-                            Object.keys(errors).forEach(
-                                function (field) {
-
-                                    const errorElement =
-                                        document.querySelector(
-                                            `[data-form-error="${field}"]`
-                                        );
-
-                                    if (!errorElement) return;
-
-
-                                    const messages =
-                                        errors[field].map(
-                                            function (error) {
-                                                return error.message;
-                                            }
-                                        );
-
-
-                                    errorElement.textContent =
-                                        messages.join(" ");
-
-                                    errorElement.classList.remove(
-                                        "hidden"
-                                    );
-
-                                }
-                            );
-
-
-                            if (
-                                Object.keys(errors).length === 0 &&
-                                generalError
-                            ) {
-
-                                generalError.textContent =
-                                    result.data.message ||
-                                    "Something went wrong. Please try again.";
-
-                                generalError.classList.remove(
-                                    "hidden"
-                                );
-
-                            }
-
-
-                            createPermissionButton.disabled =
-                                false;
-
-                            createPermissionButton.classList.remove(
-                                "opacity-70"
-                            );
-
-                            return;
-
-                        }
-
-
-                        closePermissionModal();
-
-                        window.location.reload();
-
-                    })
-
-                    .catch(function () {
-
-                        if (generalError) {
-
-                            generalError.textContent =
-                                "Something went wrong. Please try again.";
-
-                            generalError.classList.remove(
-                                "hidden"
-                            );
-
-                        }
-
-
-                        createPermissionButton.disabled =
-                            false;
-
-                        createPermissionButton.classList.remove(
-                            "opacity-70"
-                        );
-
                     });
 
-            }
-        );
+                    if (subHasMatch) {
+                        subBlock.style.display = '';
+                        modHasMatch = true;
+                    } else {
+                        subBlock.style.display = 'none';
+                    }
+                });
 
+                modBlock.style.display = modHasMatch ? '' : 'none';
+            });
+        });
     }
 
 
-    /* =============================== Escape =============================== */
+    /* =========================================================================
+       3. MODAL FOR ADD / EDIT / DELETE PERMISSION
+       ========================================================================= */
+    const permissionModal = document.getElementById("permissionModal");
+    const permissionCreateForm = document.getElementById("permissionCreateForm");
+    const openPermissionButton = document.getElementById("openPermissionModal");
+    const closePermissionButton = document.getElementById("closePermissionModal");
+    const cancelPermissionButton = document.getElementById("cancelPermissionModal");
+    const permissionModalTitle = document.getElementById("permissionModalTitle");
+    const permissionFormAction = document.getElementById("permissionFormAction");
+    const createPermissionButton = document.getElementById("createPermissionButton");
+    const generalError = document.getElementById("permissionFormGeneralError");
 
-    document.addEventListener(
-        "keydown",
-        function (event) {
+    function openPermissionModal() {
+        if (!permissionModal) return;
+        permissionModal.classList.remove("hidden");
+        permissionModal.classList.add("flex");
+        document.body.classList.add("overflow-hidden");
+    }
 
-            if (
-                event.key === "Escape" &&
-                permissionModal &&
-                !permissionModal.classList.contains("hidden")
-            ) {
+    function closePermissionModal() {
+        if (!permissionModal) return;
+        permissionModal.classList.add("hidden");
+        permissionModal.classList.remove("flex");
+        document.body.classList.remove("overflow-hidden");
+        clearPermissionErrors();
+    }
 
-                closePermissionModal();
-
-            }
-
+    function clearPermissionErrors() {
+        document.querySelectorAll("[data-form-error]").forEach(el => {
+            el.textContent = "";
+            el.classList.add("hidden");
+        });
+        if (generalError) {
+            generalError.textContent = "";
+            generalError.classList.add("hidden");
         }
-    );
+    }
 
+    if (openPermissionButton) {
+        openPermissionButton.addEventListener("click", function () {
+            permissionCreateForm.reset();
+            permissionCreateForm.setAttribute("action", "{% url 'permission_management' %}");
+            permissionFormAction.value = "create_permission";
+            permissionModalTitle.textContent = "Add Permission";
+            createPermissionButton.textContent = "Create Permission";
+            clearPermissionErrors();
+            openPermissionModal();
+        });
+    }
+
+    if (closePermissionButton) closePermissionButton.addEventListener("click", closePermissionModal);
+    if (cancelPermissionButton) cancelPermissionButton.addEventListener("click", closePermissionModal);
+
+    // Edit permission button handlers
+    document.querySelectorAll(".edit-permission-button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            clearPermissionErrors();
+            permissionCreateForm.reset();
+            permissionCreateForm.setAttribute("action", this.dataset.editUrl);
+            permissionFormAction.value = "edit_permission";
+            permissionModalTitle.textContent = "Edit Permission";
+            createPermissionButton.textContent = "Update Permission";
+
+            const moduleField = permissionCreateForm.querySelector('[name="module"]');
+            const subgroupField = permissionCreateForm.querySelector('[name="subgroup"]');
+            const nameField = permissionCreateForm.querySelector('[name="name"]');
+            const urlNameField = permissionCreateForm.querySelector('[name="url_name"]');
+            const descriptionField = permissionCreateForm.querySelector('[name="description"]');
+
+            if (moduleField) moduleField.value = this.dataset.module || "";
+            if (subgroupField) subgroupField.value = this.dataset.subgroup || "";
+            if (nameField) nameField.value = this.dataset.name || "";
+            if (urlNameField) urlNameField.value = this.dataset.urlName || "";
+            if (descriptionField) descriptionField.value = this.dataset.description || "";
+
+            openPermissionModal();
+        });
+    });
+
+    // Delete permission button handlers
+    const deleteModal = document.getElementById('deleteConfirmModal');
+    const deleteForm = document.getElementById('deleteConfirmForm');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteModal');
+
+    document.querySelectorAll(".delete-permission-button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            if (deleteForm && deleteModal) {
+                deleteForm.setAttribute('action', this.dataset.deleteUrl);
+                deleteModal.classList.remove('hidden');
+                deleteModal.classList.add('flex');
+            }
+        });
+    });
+
+    if (cancelDeleteBtn && deleteModal) {
+        cancelDeleteBtn.addEventListener('click', function () {
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        });
+    }
+
+    // AJAX form submission for create / edit
+    if (permissionCreateForm) {
+        permissionCreateForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            clearPermissionErrors();
+            createPermissionButton.disabled = true;
+            createPermissionButton.classList.add("opacity-70");
+
+            const formData = new FormData(permissionCreateForm);
+            fetch(permissionCreateForm.getAttribute("action"), {
+                method: "POST",
+                body: formData,
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            })
+            .then(res => res.json().then(data => ({ ok: res.ok, data })))
+            .then(result => {
+                if (!result.ok || !result.data.success) {
+                    const errors = result.data.errors || {};
+                    Object.keys(errors).forEach(field => {
+                        const errEl = document.querySelector(`[data-form-error="${field}"]`);
+                        if (errEl) {
+                            errEl.textContent = errors[field].map(e => e.message).join(" ");
+                            errEl.classList.remove("hidden");
+                        }
+                    });
+                    if (Object.keys(errors).length === 0 && generalError) {
+                        generalError.textContent = result.data.message || "An error occurred.";
+                        generalError.classList.remove("hidden");
+                    }
+                    createPermissionButton.disabled = false;
+                    createPermissionButton.classList.remove("opacity-70");
+                    return;
+                }
+                closePermissionModal();
+                window.location.reload();
+            })
+            .catch(() => {
+                if (generalError) {
+                    generalError.textContent = "Something went wrong. Please try again.";
+                    generalError.classList.remove("hidden");
+                }
+                createPermissionButton.disabled = false;
+                createPermissionButton.classList.remove("opacity-70");
+            });
+        });
+    }
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+            closePermissionModal();
+            if (deleteModal) {
+                deleteModal.classList.add('hidden');
+                deleteModal.classList.remove('flex');
+            }
+        }
+    });
+
+});
 </script>
-
 {% endblock %}

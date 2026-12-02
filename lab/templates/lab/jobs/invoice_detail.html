@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Invoice {{ invoice.invoice_no }} - Lab Billing{% endblock %}
+{% block page_heading %}Invoice Details{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header & Breadcrumbs (Screen only) -->
+    <div class="flex flex-wrap items-center justify-between gap-4 no-print">
+        <div>
+            <div class="flex items-center gap-2 text-sm text-brand-mid mb-1">
+                <a href="{% url 'dashboard' %}" class="hover:text-brand-darkest">Dashboard</a>
+                <span>/</span>
+                <a href="{% url 'invoice_list' %}" class="hover:text-brand-darkest">Invoices</a>
+                <span>/</span>
+                <span class="text-brand-darkest font-semibold">{{ invoice.invoice_no }}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="text-2xl font-semibold text-brand-darkest">Invoice {{ invoice.invoice_no }}</h1>
+
+                {% if invoice.status == 'paid' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Paid
+                </span>
+                {% elif invoice.status == 'partially_paid' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span> Partially Paid
+                </span>
+                {% else %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-mid border border-brand-light">
+                    <span class="h-1.5 w-1.5 rounded-full bg-brand-mid"></span> Unpaid
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="window.print()"
+                class="inline-flex items-center gap-2 rounded-xl border border-brand-light bg-white px-4 py-2 text-xs font-semibold text-brand-darkest shadow-xs transition hover:bg-brand-soft">
+                <img src="{% static 'icons/printer.svg' %}" class="h-3.5 w-3.5 opacity-70" alt="">
+                Print Invoice
+            </button>
+
+            <a href="{% url 'invoice_list' %}"
+                class="inline-flex items-center gap-2 rounded-xl border border-brand-light bg-brand-soft px-4 py-2 text-xs font-semibold text-brand-darkest hover:border-brand-accent transition">
+                Back to Invoices
+            </a>
+        </div>
+    </div>
+
+    <!-- ================= PRINT-ONLY CLEAN B&W INVOICE ================= -->
+    <div class="print-only print-doc">
+        <div class="print-header">
+            <div>
+                <h1 class="print-title">Invoice</h1>
+                <p class="print-subtitle">Textile Testing Laboratory</p>
+            </div>
+            <div style="text-align: right; font-size: 9pt;">
+                <div><strong>Invoice #:</strong> {{ invoice.invoice_no }}</div>
+                <div><strong>Date:</strong> {{ invoice.invoice_date|date:"Y-m-d" }}</div>
+                <div><strong>Status:</strong> {{ invoice.get_status_display|default:invoice.status|title }}</div>
+            </div>
+        </div>
+
+        <table class="print-table">
+            <tbody>
+                <tr>
+                    <th style="width: 18%;">Billed To</th>
+                    <td style="width: 32%;">
+                        <strong>{{ invoice.customer.customer_name }}</strong>
+                        {% if invoice.customer.billing_address %}<br>{{ invoice.customer.billing_address }}{% endif %}
+                        {% if invoice.customer.ntn_ftn %}<br>NTN/FTN: {{ invoice.customer.ntn_ftn }}{% endif %}
+                    </td>
+                    <th style="width: 18%;">Invoice Info</th>
+                    <td style="width: 32%;">
+                        <strong>Created By:</strong> {{ invoice.created_by.full_name|default:invoice.created_by.email|default:"—" }}
+                        {% if invoice.remarks %}<br><strong>Remarks:</strong> {{ invoice.remarks }}{% endif %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="print-section-title">Billed TRF Jobs</div>
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width: 6%;">#</th>
+                    <th style="width: 28%;">TRF Job #</th>
+                    <th style="width: 16%;">Receiving Date</th>
+                    <th style="width: 16%;">Delivery Date</th>
+                    <th class="text-center" style="width: 10%;">Samples</th>
+                    <th class="text-center" style="width: 10%;">Tests</th>
+                    <th class="text-right" style="width: 14%;">Total (PKR)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trf in invoice.trfs.all %}
+                <tr>
+                    <td class="text-center">{{ forloop.counter }}</td>
+                    <td>
+                        <strong>{{ trf.trf_id }}</strong>
+                        {% if trf.quotation %}<br>Quotation: {{ trf.quotation.quotation_no }}{% endif %}
+                    </td>
+                    <td>{{ trf.receiving_date|date:"Y-m-d" }}</td>
+                    <td>{{ trf.delivery_date|date:"Y-m-d" }}</td>
+                    <td class="text-center">{{ trf.total_samples_count }}</td>
+                    <td class="text-center">{{ trf.total_tests_count }}</td>
+                    <td class="text-right">{{ trf.grand_total|floatformat:0 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No TRFs linked to this invoice.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
+            <table class="print-table" style="width: 240px !important; margin-bottom: 0;">
+                <tbody>
+                    <tr>
+                        <th>Total Amount</th>
+                        <td class="text-right">PKR {{ invoice.total_amount|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <th>Amount Received</th>
+                        <td class="text-right">PKR {{ invoice.received_amount|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <th>Balance Due</th>
+                        <td class="text-right"><strong>PKR {{ invoice.balance_due|floatformat:0 }}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        {% if invoice.receipts.all %}
+        <div class="print-section-title">Payment Receipts</div>
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width: 6%;">#</th>
+                    <th style="width: 22%;">Receipt #</th>
+                    <th style="width: 18%;">Date</th>
+                    <th style="width: 20%;">Recorded By</th>
+                    <th style="width: 18%;">Remarks</th>
+                    <th class="text-right" style="width: 16%;">Amount (PKR)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rec in invoice.receipts.all %}
+                <tr>
+                    <td class="text-center">{{ forloop.counter }}</td>
+                    <td>{{ rec.receipt_no }}</td>
+                    <td>{{ rec.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ rec.created_by.full_name|default:rec.created_by.email|default:"—" }}</td>
+                    <td>{{ rec.remarks|default:"—" }}</td>
+                    <td class="text-right">{{ rec.amount|floatformat:0 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+
+        <div class="print-signatures" style="grid-template-columns: repeat(2, 1fr) !important;">
+            <div>
+                <div class="print-sign-line"></div>
+                <strong>Prepared By</strong><br>
+                <span>{{ invoice.created_by.full_name|default:invoice.created_by.email|default:"" }}</span>
+            </div>
+            <div>
+                <div class="print-sign-line"></div>
+                <strong>Authorized Accounts Officer</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Invoice Sheet Card (Screen only) -->
+    <div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm no-print">
+
+        <!-- Top Header (Screen only) -->
+        <div class="border-b border-brand-light bg-brand-soft px-6 py-4 flex flex-wrap items-center justify-between gap-4 no-print">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-brand-mid">Customer Invoice</span>
+                <h2 class="text-xl font-bold text-brand-darkest font-mono">{{ invoice.invoice_no }}</h2>
+            </div>
+            <div class="text-right text-xs space-y-1">
+                <p class="text-brand-mid">Invoice Date: <span class="font-semibold text-brand-darkest">{{ invoice.invoice_date|date:"F d, Y" }}</span></p>
+                <p class="text-brand-mid">Created By: <span class="font-semibold text-brand-darkest">{% if invoice.created_by %}{{ invoice.created_by.full_name|default:invoice.created_by.email }}{% else %}Staff{% endif %}</span></p>
+            </div>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-brand-light bg-brand-white px-6 py-4 text-xs">
+            <div>
+                <span class="font-semibold text-brand-mid uppercase text-[11px]">Billed To:</span>
+                <h3 class="font-bold text-brand-darkest text-sm mt-0.5">{{ invoice.customer.customer_name }}</h3>
+                {% if invoice.customer.billing_address %}
+                <p class="text-brand-mid mt-0.5">{{ invoice.customer.billing_address }}</p>
+                {% endif %}
+                {% if invoice.customer.ntn_ftn %}
+                <p class="text-brand-mid mt-0.5">NTN/FTN: <span class="font-mono font-medium">{{ invoice.customer.ntn_ftn }}</span></p>
+                {% endif %}
+            </div>
+
+            <div class="space-y-1">
+                <span class="font-semibold text-brand-mid uppercase text-[11px]">Payment Status:</span>
+                <div class="pt-0.5">
+                    {% if invoice.status == 'paid' %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                        Paid in Full
+                    </span>
+                    {% elif invoice.status == 'partially_paid' %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200">
+                        Partially Paid (PKR {{ invoice.received_amount|floatformat:0 }} received)
+                    </span>
+                    {% else %}
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-mid border border-brand-light">
+                        Awaiting Payment
+                    </span>
+                    {% endif %}
+                </div>
+                {% if invoice.remarks %}
+                <p class="text-brand-mid pt-1">Remarks: <span class="text-brand-darkest font-medium">{{ invoice.remarks }}</span></p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Invoiced TRFs Table -->
+        <div class="border-b border-brand-light bg-brand-soft px-6 py-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-brand-darkest">Billed TRF Jobs ({{ invoice.trfs.count }})</h3>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-brand-light bg-brand-soft/50 text-brand-mid font-semibold text-xs">
+                    <tr>
+                        <th class="px-5 py-3 text-center w-12">#</th>
+                        <th class="px-5 py-3">TRF Job #</th>
+                        <th class="px-5 py-3">Receiving Date</th>
+                        <th class="px-5 py-3">Delivery Date</th>
+                        <th class="px-5 py-3 text-center w-24">Samples</th>
+                        <th class="px-5 py-3 text-center w-24">Tests</th>
+                        <th class="px-5 py-3 text-right w-36">Grand Total (PKR)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-brand-light/70 text-xs">
+                    {% for trf in invoice.trfs.all %}
+                    <tr class="hover:bg-brand-soft/70 transition">
+                        <td class="px-5 py-3 text-center text-brand-mid">{{ forloop.counter }}</td>
+                        <td class="px-5 py-3 font-semibold">
+                            <a href="{% url 'trf_detail' trf.id %}" class="text-brand-accent hover:underline font-mono">
+                                {{ trf.trf_id }}
+                            </a>
+                            {% if trf.quotation %}
+                            <span class="block text-[10px] text-brand-mid font-normal">Quotation: {{ trf.quotation.quotation_no }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-5 py-3 text-brand-darkest">{{ trf.receiving_date|date:"Y-m-d" }}</td>
+                        <td class="px-5 py-3 text-brand-darkest">{{ trf.delivery_date|date:"Y-m-d" }}</td>
+                        <td class="px-5 py-3 text-center font-bold text-brand-darkest">{{ trf.total_samples_count }}</td>
+                        <td class="px-5 py-3 text-center font-bold text-brand-darkest">{{ trf.total_tests_count }}</td>
+                        <td class="px-5 py-3 text-right font-mono font-bold text-brand-darkest">PKR {{ trf.grand_total|floatformat:0 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-5 py-6 text-center text-brand-mid">No TRFs linked to this invoice.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Summary & Totals -->
+        <div class="border-t border-brand-light bg-brand-soft/40 px-6 py-5 flex flex-wrap items-start justify-between gap-6">
+            <div class="max-w-md text-xs text-brand-mid space-y-1">
+                {% if invoice.remarks %}
+                <p class="font-semibold text-brand-darkest uppercase text-[11px]">Remarks:</p>
+                <p>{{ invoice.remarks }}</p>
+                {% endif %}
+            </div>
+
+            <div class="w-64 space-y-2 text-xs">
+                <div class="flex justify-between font-medium text-brand-darkest">
+                    <span>Total Amount:</span>
+                    <span class="font-mono font-bold">PKR {{ invoice.total_amount|floatformat:0 }}</span>
+                </div>
+                <div class="flex justify-between font-medium text-emerald-700">
+                    <span>Amount Received:</span>
+                    <span class="font-mono font-bold">PKR {{ invoice.received_amount|floatformat:0 }}</span>
+                </div>
+                <div class="flex justify-between font-bold text-base text-brand-darkest border-t border-brand-light pt-2">
+                    <span>Balance Due:</span>
+                    <span class="font-mono text-brand-accent">PKR {{ invoice.balance_due|floatformat:0 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PRINT-ONLY OFFICIAL INVOICE FOOTER ================= -->
+        <div class="print-only mt-10 pt-6 border-t-2 border-slate-300">
+            <div class="grid grid-cols-2 gap-8 text-xs mb-8">
+                <div>
+                    {% if invoice.remarks %}
+                    <div class="rounded border border-slate-300 p-3.5 bg-slate-50/50">
+                        <p class="font-bold text-slate-900 uppercase text-[11px] mb-1">Remarks:</p>
+                        <p class="text-slate-700">{{ invoice.remarks }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="flex flex-col justify-end text-center">
+                    <div class="border-b border-slate-800 mb-2 h-16"></div>
+                    <p class="font-bold text-slate-900">Authorized Accounts Manager / Officer</p>
+                    <p class="text-slate-600">Finance & Accounts Department</p>
+                </div>
+            </div>
+            <div class="text-center text-[10px] text-slate-500 border-t border-slate-200 pt-2">
+                {{ invoice.invoice_no }}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Receipts History Card (Screen only) -->
+    {% if invoice.receipts.all %}
+    <div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm no-print">
+        <div class="border-b border-brand-light bg-brand-soft px-6 py-3.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-brand-mid uppercase tracking-wider">Payment Receipts History</h2>
+            <span class="rounded-full bg-white border border-brand-light px-2.5 py-0.5 text-xs font-medium text-brand-mid">
+                {{ invoice.receipts.count }}
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="border-b border-brand-light bg-brand-soft/60 text-brand-mid font-semibold">
+                    <tr>
+                        <th class="px-5 py-3 w-16">#</th>
+                        <th class="px-5 py-3">Receipt #</th>
+                        <th class="px-5 py-3">Date</th>
+                        <th class="px-5 py-3">Recorded By</th>
+                        <th class="px-5 py-3 text-right">Amount (PKR)</th>
+                        <th class="px-5 py-3">Remarks</th>
+                        <th class="px-5 py-3 text-center w-24">Attachment</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-brand-light/70">
+                    {% for rec in invoice.receipts.all %}
+                    <tr class="hover:bg-brand-soft transition">
+                        <td class="px-5 py-3 text-brand-mid">{{ forloop.counter }}</td>
+                        <td class="px-5 py-3 font-mono font-semibold text-brand-darkest">{{ rec.receipt_no }}</td>
+                        <td class="px-5 py-3 text-brand-mid">{{ rec.created_at|date:"Y-m-d H:i" }}</td>
+                        <td class="px-5 py-3 text-brand-darkest font-medium">{% if rec.created_by %}{{ rec.created_by.full_name|default:rec.created_by.email }}{% else %}Staff{% endif %}</td>
+                        <td class="px-5 py-3 text-right font-mono font-bold text-emerald-700">PKR {{ rec.amount|floatformat:0 }}</td>
+                        <td class="px-5 py-3 text-brand-mid">{{ rec.remarks|default:"—" }}</td>
+                        <td class="px-5 py-3 text-center">
+                            {% if rec.receipt_file %}
+                            <a href="{{ rec.receipt_file.url }}" target="_blank"
+                                class="inline-flex items-center gap-1 rounded-lg border border-brand-light bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-darkest hover:border-brand-accent transition">
+                                View File
+                            </a>
+                            {% else %}
+                            <span class="text-brand-mid/50">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

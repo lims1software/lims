@@ -8,12 +8,13 @@
 
 <div class="mb-6 flex items-center justify-between">
     <h1 class="text-2xl font-semibold text-brand-darkest">Customer Contacts</h1>
-
+    {% if can_create_customer_contacts %}
     <button type="button" id="openContactModal"
         class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent">
         <img src="{% static 'icons/users.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
         Add Contact
     </button>
+    {% endif %}
 </div>
 
 <!-- SEARCH -->
@@ -34,8 +35,6 @@
                 <tr class="border-b border-brand-light bg-brand-soft text-left">
                     <th class="px-5 py-3.5 font-semibold text-brand-mid">Contact Person</th>
                     <th class="px-5 py-3.5 font-semibold text-brand-mid">Customer</th>
-                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Designation</th>
-                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Email</th>
                     <th class="px-5 py-3.5 font-semibold text-brand-mid">Phone</th>
                     <th class="px-5 py-3.5 text-right font-semibold text-brand-mid">Actions</th>
                 </tr>
@@ -49,23 +48,25 @@
                     <td class="px-5 py-3.5 font-medium text-brand-darkest">{{ contact.contact_person }}</td>
                     <td class="px-5 py-3.5 text-brand-darkest">{{ contact.customer.customer_name }}</td>
                     <td class="px-5 py-3.5 text-brand-darkest">
-                        {% if contact.designation %}{{ contact.designation.name }}{% else %}<span class="text-brand-mid/50">—</span>{% endif %}
-                    </td>
-                    <td class="px-5 py-3.5 text-brand-darkest">
-                        {% if contact.email %}{{ contact.email }}{% else %}<span class="text-brand-mid/50">—</span>{% endif %}
-                    </td>
-                    <td class="px-5 py-3.5 text-brand-darkest">
                         {% if contact.phone %}{{ contact.phone }}{% else %}<span class="text-brand-mid/50">—</span>{% endif %}
                     </td>
 
                     <td class="px-5 py-3.5">
                         <div class="flex items-center justify-end gap-2">
+                            <button type="button" onclick="openEditModal('viewContactModal-{{ contact.id }}')"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white hover:border-brand-accent hover:bg-brand-accent/10"
+                                title="View">
+                                <img src="{% static 'icons/eye.svg' %}" class="h-4 w-4 opacity-70" alt="View">
+                            </button>
+                            {% if can_edit_customer_contacts %}
                             <button type="button" onclick="openEditModal('editContactModal-{{ contact.id }}')"
                                 class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white hover:border-brand-accent hover:bg-brand-accent/10"
                                 title="Edit">
                                 <img src="{% static 'icons/pencil.svg' %}" class="h-4 w-4 opacity-70" alt="Edit">
                             </button>
+                            {% endif %}
 
+                            {% if can_delete_customer_contacts %}
                             <form method="post" action="{% url 'customer_contact_delete' contact.id %}" class="inline"
                                 onsubmit="event.preventDefault(); openDeleteModal(this);">
                                 {% csrf_token %}
@@ -75,12 +76,13 @@
                                     <img src="{% static 'icons/trash-2.svg' %}" class="h-4 w-4 opacity-70" alt="Delete">
                                 </button>
                             </form>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="px-5 py-10 text-center text-sm text-brand-mid">No contacts found.</td>
+                    <td colspan="4" class="px-5 py-10 text-center text-sm text-brand-mid">No contacts found.</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -257,7 +259,7 @@
         });
     }
 
-    document.querySelectorAll('[id^="editContactModal-"]').forEach(function (modal) {
+    document.querySelectorAll('[id^="editContactModal-"], [id^="viewContactModal-"]').forEach(function (modal) {
         modal.addEventListener("click", function (e) {
             if (e.target === modal) closeEditModal(modal.id);
         });
@@ -267,7 +269,7 @@
     document.addEventListener("keydown", function (e) {
         if (e.key !== "Escape") return;
         if (contactModal && !contactModal.classList.contains("hidden")) closeContactModal();
-        document.querySelectorAll('[id^="editContactModal-"]').forEach(function (modal) {
+        document.querySelectorAll('[id^="editContactModal-"], [id^="viewContactModal-"]').forEach(function (modal) {
             if (!modal.classList.contains("hidden")) closeEditModal(modal.id);
         });
     });
@@ -279,5 +281,31 @@
         document.body.classList.add("overflow-hidden");
     }
 </script>
+
+{% for contact in contacts %}
+<div id="viewContactModal-{{ contact.id }}"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">Contact Details</h2>
+            <button type="button" onclick="closeEditModal('viewContactModal-{{ contact.id }}')"
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+        <div class="grid grid-cols-1 gap-4 p-6 text-sm sm:grid-cols-2">
+            <div><span class="block text-xs text-brand-mid">Contact Person</span><span class="font-medium text-brand-darkest">{{ contact.contact_person }}</span></div>
+            <div><span class="block text-xs text-brand-mid">Customer</span><span class="font-medium text-brand-darkest">{{ contact.customer.customer_name }}</span></div>
+            <div><span class="block text-xs text-brand-mid">Designation</span><span class="font-medium text-brand-darkest">{{ contact.designation.name|default:"—" }}</span></div>
+            <div><span class="block text-xs text-brand-mid">Phone</span><span class="font-medium text-brand-darkest">{{ contact.phone|default:"—" }}</span></div>
+            <div class="sm:col-span-2"><span class="block text-xs text-brand-mid">Email</span><span class="font-medium text-brand-darkest">{{ contact.email|default:"—" }}</span></div>
+        </div>
+        <div class="flex justify-end border-t border-brand-light px-6 py-3">
+            <button type="button" onclick="closeEditModal('viewContactModal-{{ contact.id }}')"
+                class="rounded-xl border border-brand-light px-4 py-2 text-sm font-medium text-brand-mid hover:bg-brand-pale">Close</button>
+        </div>
+    </div>
+</div>
+{% endfor %}
 
 {% endblock %}

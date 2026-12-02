@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}TRF - Test Request Forms{% endblock %}
+{% block page_heading %}Test Request Forms{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-semibold text-brand-darkest">Test Request Forms (TRF)</h1>
+
+    {% if can_create_trfs %}
+    <button type="button" onclick="openTrfModal()"
+        class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent">
+        <img src="{% static 'icons/plus.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
+        Add TRF
+    </button>
+    {% endif %}
+</div>
+
+{% if messages %}
+<div class="mb-4 space-y-2">
+    {% for message in messages %}
+    <div class="rounded-xl border border-brand-light bg-white px-4 py-3 text-sm font-medium text-brand-darkest shadow-sm">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- SEARCH & FILTER -->
+<div class="mb-4 rounded-2xl border border-brand-light bg-white p-3 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="relative w-full max-w-md">
+            <img src="{% static 'icons/search.svg' %}" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" alt="">
+            <input type="text" id="trfSearch" placeholder="Search by TRF ID, Job Card #, or customer name"
+                class="w-full rounded-xl border border-brand-light bg-brand-white py-2.5 pl-10 pr-4 text-sm text-brand-darkest placeholder:text-brand-mid/50 focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
+        </div>
+
+        <form method="get" class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-brand-mid uppercase">Status:</label>
+            <select name="status" onchange="this.form.submit()"
+                class="rounded-xl border border-brand-light bg-white px-3 py-2 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                <option value="">All Statuses</option>
+                <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>TRF Draft</option>
+                <option value="trf_generated" {% if status_filter == 'trf_generated' %}selected{% endif %}>TRF Generated</option>
+                <option value="received" {% if status_filter == 'received' %}selected{% endif %}>Received</option>
+                <option value="trf_in_process" {% if status_filter == 'trf_in_process' %}selected{% endif %}>TRF In Process</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+        </form>
+    </div>
+</div>
+
+<!-- TRF TABLE -->
+<div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-brand-light bg-brand-soft text-left">
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">TRF ID</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Customer</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Receiving Date</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Status</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Job Cards</th>
+                    <th class="px-5 py-3.5 text-right font-semibold text-brand-mid">Grand Total</th>
+                    <th class="px-5 py-3.5 text-right font-semibold text-brand-mid">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="trfTableBody">
+                {% for trf in page_obj %}
+                <tr class="trf-row border-b border-brand-light/70 hover:bg-brand-soft transition"
+                    data-search="{{ trf.trf_id|lower }} {{ trf.customer.customer_name|lower }} {% for jc in trf.job_cards.all %}{{ jc.job_card_no|lower }} {{ jc.laboratory.name|lower }} {% endfor %}">
+
+                    <td class="px-5 py-3.5">
+                        <a href="{% url 'trf_detail' trf.id %}" class="font-semibold text-brand-accent hover:underline">
+                            {{ trf.trf_id }}
+                        </a>
+                    </td>
+
+                    <td class="px-5 py-3.5">
+                        <span class="font-medium text-brand-darkest">{{ trf.customer.customer_name }}</span>
+                    </td>
+
+                    <td class="px-5 py-3.5 text-brand-darkest whitespace-nowrap">{{ trf.receiving_date|date:"Y-m-d" }}</td>
+
+                    <td class="px-5 py-3.5">
+                        {% if trf.status == 'completed' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Completed
+                        </span>
+                        {% elif trf.status == 'trf_in_process' or trf.status == 'received' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
+                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>{% if trf.status == 'received' %}Received{% else %}In Process{% endif %}
+                        </span>
+                        {% elif trf.status == 'trf_generated' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+                            <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>TRF Generated
+                        </span>
+                        {% elif trf.status == 'cancelled' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600">
+                            <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>Cancelled
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
+                            {{ trf.get_status_display|default:trf.status|title }}
+                        </span>
+                        {% endif %}
+                    </td>
+
+                    <td class="px-5 py-3.5">
+                        {% if trf.job_cards.all %}
+                        <div class="flex flex-wrap gap-1.5">
+                            {% for jc in trf.job_cards.all %}
+                            <a href="{% url 'job_card_detail' jc.id %}"
+                                title="{{ jc.laboratory.name }} - {{ jc.get_status_display }}"
+                                class="inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-semibold transition
+                                {% if jc.status == 'completed' %}border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100
+                                {% elif jc.status == 'rejected' %}border-red-200 bg-red-50 text-red-700 hover:bg-red-100
+                                {% else %}border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100{% endif %}">
+                                <span class="h-1.5 w-1.5 rounded-full
+                                    {% if jc.status == 'completed' %}bg-emerald-500
+                                    {% elif jc.status == 'rejected' %}bg-red-500
+                                    {% else %}bg-blue-500{% endif %}"></span>
+                                <span>{{ jc.job_card_no }}</span>
+                                <span class="text-[10px] opacity-75">({{ jc.laboratory.name }})</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <span class="text-xs text-brand-mid italic">—</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="px-5 py-3.5 text-right font-medium text-brand-darkest whitespace-nowrap">
+                        PKR {{ trf.grand_total|floatformat:0 }}
+                    </td>
+
+                    <td class="px-5 py-3.5">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{% url 'trf_detail' trf.id %}"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white hover:border-brand-accent hover:bg-brand-accent/10"
+                                title="View Details & Samples">
+                                <img src="{% static 'icons/eye.svg' %}" class="h-4 w-4 opacity-70" alt="View">
+                            </a>
+
+                            {% if can_delete_trfs %}
+                            <form method="post" action="{% url 'trf_delete' trf.id %}" class="inline"
+                                onsubmit="event.preventDefault(); openDeleteModal(this);">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-white hover:bg-red-50"
+                                    title="Delete">
+                                    <img src="{% static 'icons/trash-2.svg' %}" class="h-4 w-4 opacity-70" alt="Delete">
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-5 py-10 text-center text-sm text-brand-mid">
+                        No Test Request Forms found. Click "Add TRF" to create one.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include 'includes/pagination.html' %}
+</div>
+
+<!-- ================= ADD TRF OVERLAY MODAL ================= -->
+<div id="trfModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl border border-brand-light bg-white shadow-2xl">
+
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">Add Test Request Form (TRF)</h2>
+            <button type="button" onclick="closeTrfModal()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+
+        <form method="post" action="{% url 'trf_create' %}" class="space-y-6 p-6">
+            {% csrf_token %}
+
+            <div>
+                <div class="mb-4 border-b border-brand-light pb-2">
+                    <h3 class="text-base font-semibold text-brand-darkest">Customer & Timeline Information</h3>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Customer *</label>
+                        <select name="customer" id="modalCustomerSelect" required onchange="loadContacts(this.value)"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
+                            <option value="">-- Select Customer --</option>
+                            {% for c in customers %}
+                            <option value="{{ c.id }}">{{ c.customer_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Customer Contact Person</label>
+                        <select name="customer_contact" id="modalContactSelect"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
+                            <option value="">-- Select Contact --</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Receiving Date *</label>
+                        <input type="date" name="receiving_date" id="modalReceivingDate" required
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Delivery Date *</label>
+                        <input type="date" name="delivery_date" id="modalDeliveryDate" required
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="mb-4 border-b border-brand-light pb-2">
+                    <h3 class="text-base font-semibold text-brand-darkest">Conformity & Lab Requirements</h3>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Statement of Conformity</label>
+                        <select name="statement_of_conformity"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Deviation from Standard</label>
+                        <select name="deviation_from_standard"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Opinion Required</label>
+                        <select name="opinion_required"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Return Sample</label>
+                        <select name="return_sample"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-4">
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Type of Statement of Conformity</label>
+                        <input type="text" name="type_of_statement_of_conformity"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
+                <button type="button" onclick="closeTrfModal()"
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid hover:bg-brand-pale">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark">
+                    Save TRF
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const trfModal = document.getElementById("trfModal");
+
+    function openTrfModal() {
+        if (!trfModal) return;
+        trfModal.classList.remove("hidden");
+        trfModal.classList.add("flex");
+        document.body.classList.add("overflow-hidden");
+
+        const today = new Date().toISOString().split('T')[0];
+        const delDate = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+        const recInput = document.getElementById('modalReceivingDate');
+        const delInput = document.getElementById('modalDeliveryDate');
+        if (recInput && !recInput.value) recInput.value = today;
+        if (delInput && !delInput.value) delInput.value = delDate;
+    }
+
+    function closeTrfModal() {
+        if (!trfModal) return;
+        trfModal.classList.add("hidden");
+        trfModal.classList.remove("flex");
+        document.body.classList.remove("overflow-hidden");
+    }
+
+    function loadContacts(customerId) {
+        const select = document.getElementById('modalContactSelect');
+        select.innerHTML = '<option value="">Loading contacts...</option>';
+        if (!customerId) {
+            select.innerHTML = '<option value="">-- Select Contact --</option>';
+            return;
+        }
+
+        fetch(`/lab/customer-contacts/by-customer/${customerId}/`)
+            .then(res => res.json())
+            .then(data => {
+                select.innerHTML = '<option value="">-- Select Contact --</option>';
+                data.contacts.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = `${c.contact_person} (${c.phone || c.email || 'N/A'})`;
+                    select.appendChild(opt);
+                });
+            })
+            .catch(() => {
+                select.innerHTML = '<option value="">-- Error loading contacts --</option>';
+            });
+    }
+
+    // Search
+    const trfSearch = document.getElementById("trfSearch");
+    if (trfSearch) {
+        trfSearch.addEventListener("input", function () {
+            const query = this.value.toLowerCase().trim();
+            document.querySelectorAll(".trf-row").forEach(function (row) {
+                const text = row.dataset.search || "";
+                row.classList.toggle("hidden", !text.includes(query));
+            });
+        });
+    }
+
+    // Click outside & Escape
+    if (trfModal) {
+        trfModal.addEventListener("click", function (e) {
+            if (e.target === trfModal) closeTrfModal();
+        });
+    }
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && trfModal && !trfModal.classList.contains("hidden")) {
+            closeTrfModal();
+        }
+    });
+</script>
+{% endblock %}

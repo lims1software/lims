@@ -6,6 +6,10 @@ from auditlog.registry import auditlog
 # =============================== Permission Module =========================
 class PermissionModule(models.Model):
     name = models.CharField(max_length=100, unique=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'name']
 
     def __str__(self):
         return self.name
@@ -30,6 +34,7 @@ class PagePermission(models.Model):
         blank=True
     )
     name = models.CharField(max_length=100, unique=True)
+    subgroup = models.CharField(max_length=100, blank=True, default='')
     url_name = models.CharField(max_length=100, unique=True)
     description = models.CharField(max_length=255, blank=True, null=True)
     roles = models.ManyToManyField(
@@ -37,6 +42,10 @@ class PagePermission(models.Model):
         related_name='page_permissions',
         blank=True
     )
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
 
     def __str__(self):
         return self.name
@@ -175,11 +184,24 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     objects = CustomUserManager()
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
+
     def __str__(self):
         return self.email
+
+    @property
+    def username(self):
+        return self.email
+
     @property
     def full_name(self):
-        return f"{self.first_name or ''} {self.last_name or ''}".strip()
+        name = f"{self.first_name or ''} {self.last_name or ''}".strip()
+        return name if name else self.email
+
+    def get_full_name(self):
+        return self.full_name
+
+    def get_short_name(self):
+        return self.first_name if self.first_name else self.email
 
 
 # =============================== Audit Log =========================

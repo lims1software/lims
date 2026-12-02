@@ -36,6 +36,77 @@
         {{ form.details }}
     </div>
 
+    <!-- Test Parameters / Attributes Section -->
+    <div>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-semibold text-brand-darkest">Test Parameters</h3>
+            <button type="button" onclick="addTestParamRow()"
+                class="inline-flex items-center gap-1 rounded-xl bg-brand-mid px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-mid-dark transition">
+                + Add Row
+            </button>
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-brand-light bg-white">
+            <table class="w-full text-left text-xs" id="testParamsTable">
+                <thead class="border-b border-brand-light bg-brand-soft text-brand-mid font-semibold">
+                    <tr>
+                        <th class="px-3.5 py-2.5 w-5/12">Parameter Name *</th>
+                        <th class="px-3.5 py-2.5 w-3/12">Unit</th>
+                        <th class="px-3.5 py-2.5 w-3/12">Requirement / Limit</th>
+                        <th class="px-3 py-2.5 w-12 text-center"></th>
+                    </tr>
+                </thead>
+                <tbody id="testParamsBody" class="divide-y divide-brand-light/60">
+                    {% for p in form.instance.parameters %}
+                    <tr class="hover:bg-brand-soft/40 transition">
+                        <td class="p-2">
+                            <input type="text" name="param_name[]" value="{{ p.name }}" required
+                                class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                        </td>
+                        <td class="p-2">
+                            <input type="text" name="param_unit[]" value="{{ p.unit }}"
+                                class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none font-mono">
+                        </td>
+                        <td class="p-2">
+                            <input type="text" name="param_requirement[]" value="{{ p.requirement }}"
+                                class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                        </td>
+                        <td class="p-2 text-center">
+                            <button type="button" onclick="this.closest('tr').remove()"
+                                class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-xs font-bold"
+                                title="Remove parameter">
+                                ✕
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr class="hover:bg-brand-soft/40 transition">
+                        <td class="p-2">
+                            <input type="text" name="param_name[]" value=""
+                                class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                        </td>
+                        <td class="p-2">
+                            <input type="text" name="param_unit[]" value=""
+                                class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none font-mono">
+                        </td>
+                        <td class="p-2">
+                            <input type="text" name="param_requirement[]" value=""
+                                class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                        </td>
+                        <td class="p-2 text-center">
+                            <button type="button" onclick="this.closest('tr').remove()"
+                                class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-xs font-bold"
+                                title="Remove parameter">
+                                ✕
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <div>
         <h2 class="mb-3 text-lg font-semibold">Sample Handling Requirements</h2>
         <div class="grid gap-4 md:grid-cols-3">
@@ -109,5 +180,34 @@
     }
     costIds.forEach(n => document.getElementById('id_' + n).addEventListener('input', updateTotal));
     updateTotal();
+
+    function addTestParamRow() {
+        const tbody = document.getElementById("testParamsBody");
+        if (!tbody) return;
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-brand-soft/40 transition";
+        tr.innerHTML = `
+            <td class="p-2">
+                <input type="text" name="param_name[]" required
+                    class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+            </td>
+            <td class="p-2">
+                <input type="text" name="param_unit[]"
+                    class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+            </td>
+            <td class="p-2">
+                <input type="text" name="param_requirement[]"
+                    class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+            </td>
+            <td class="p-2 text-center">
+                <button type="button" onclick="this.closest('tr').remove()"
+                    class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-xs font-bold"
+                    title="Remove parameter">
+                    ✕
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
 </script>
 {% endblock %}

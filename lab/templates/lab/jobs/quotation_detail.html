@@ -1,0 +1,1051 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ quotation.quotation_no }} - Quotation Details{% endblock %}
+{% block page_heading %}Quotation Details{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header & Breadcrumbs -->
+    <div class="flex flex-wrap items-center justify-between gap-4 no-print">
+        <div>
+            <div class="flex items-center gap-2 text-sm text-brand-mid mb-1">
+                <a href="{% url 'dashboard' %}" class="hover:text-brand-darkest">Dashboard</a>
+                <span>/</span>
+                <a href="{% url 'quotation_list' %}" class="hover:text-brand-darkest">Quotations</a>
+                <span>/</span>
+                <span class="text-brand-darkest font-semibold">{{ quotation.quotation_no }}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="text-2xl font-semibold text-brand-darkest">Quotation {{ quotation.quotation_no }}</h1>
+
+                {% if quotation.status == 'converted' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-700 border border-purple-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-purple-500"></span> Converted to TRF
+                </span>
+                {% elif quotation.status == 'approved' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Approved
+                </span>
+                {% elif quotation.status == 'sent' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span> Sent
+                </span>
+                {% elif quotation.status == 'rejected' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-600 border border-red-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span> Rejected
+                </span>
+                {% else %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-mid border border-brand-light">
+                    <span class="h-1.5 w-1.5 rounded-full bg-brand-mid"></span> Draft
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="window.print()"
+                class="inline-flex items-center gap-2 rounded-xl border border-brand-light bg-white px-4 py-2 text-xs font-semibold text-brand-darkest shadow-xs transition hover:bg-brand-soft">
+                <img src="{% static 'icons/printer.svg' %}" class="h-3.5 w-3.5 opacity-70" alt="">
+                Print
+            </button>
+
+            {% if can_edit_quotations and quotation.status != 'converted' %}
+            <button type="button" onclick="openEditQuotationModal()"
+                class="inline-flex items-center gap-2 rounded-xl border border-brand-light bg-white px-4 py-2 text-xs font-semibold text-brand-darkest shadow-xs transition hover:border-brand-accent hover:bg-brand-soft">
+                <img src="{% static 'icons/pencil.svg' %}" class="h-3.5 w-3.5 opacity-70" alt="">
+                Edit
+            </button>
+
+            <!-- Status Dropdown -->
+            <form method="post" action="{% url 'quotation_status_update' quotation.id %}" class="inline-flex items-center">
+                {% csrf_token %}
+                <div class="relative inline-flex items-center">
+                    <select name="status"
+                        onchange="if(this.value === 'rejected' && !confirm('Are you sure you want to mark this quotation as rejected?')){ this.value='{{ quotation.status }}'; return false; } this.form.submit();"
+                        class="appearance-none rounded-xl border border-brand-light bg-white pl-4 pr-9 py-2 text-xs font-semibold text-brand-darkest shadow-xs transition hover:border-brand-accent hover:bg-brand-soft focus:border-brand-accent focus:outline-none cursor-pointer">
+                        <option value="draft" {% if quotation.status == 'draft' %}selected{% endif %}>Status: Draft</option>
+                        <option value="sent" {% if quotation.status == 'sent' %}selected{% endif %}>Status: Sent</option>
+                        <option value="approved" {% if quotation.status == 'approved' %}selected{% endif %}>Status: Approved</option>
+                        <option value="rejected" {% if quotation.status == 'rejected' %}selected{% endif %}>Status: Rejected</option>
+                    </select>
+                    <div class="pointer-events-none absolute right-3 flex items-center">
+                        <img src="{% static 'icons/chevron-down.svg' %}" class="h-3.5 w-3.5 opacity-60" alt="">
+                    </div>
+                </div>
+            </form>
+            {% endif %}
+
+            {% if can_edit_quotations %}
+            <button type="button" onclick="openReviseScopeModal()"
+                class="inline-flex items-center gap-2 rounded-xl border border-brand-light bg-white px-4 py-2 text-xs font-semibold text-brand-darkest shadow-xs transition hover:border-brand-accent hover:bg-brand-soft"
+                title="Revise scope">
+                <img src="{% static 'icons/rotate-ccw.svg' %}" class="h-3.5 w-3.5 opacity-70" alt="">
+                Revise Scope
+            </button>
+            {% endif %}
+
+            {% if can_create_trfs and quotation.status != 'converted' %}
+            <button type="button" onclick="openConvertToTrfModal()"
+                class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2 text-xs font-medium text-white shadow-xs hover:bg-brand-mid-dark transition"
+                title="Convert to TRF">
+                <img src="{% static 'icons/check-circle.svg' %}" class="h-3.5 w-3.5 brightness-0 invert" alt="">
+                Convert to TRF
+            </button>
+            {% elif quotation.status == 'converted' %}
+                {% if converted_trf %}
+                <a href="{% url 'trf_detail' converted_trf.id %}"
+                    class="inline-flex items-center gap-2 rounded-xl border border-brand-light bg-brand-soft px-4 py-2 text-xs font-semibold text-brand-darkest hover:border-brand-accent transition"
+                    title="View TRF">
+                    <img src="{% static 'icons/check.svg' %}" class="h-3.5 w-3.5" alt="">
+                    TRF: {{ converted_trf.trf_id }}
+                </a>
+                {% else %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-50 px-3.5 py-1.5 text-xs font-semibold text-purple-700 border border-purple-200">
+                    <img src="{% static 'icons/check.svg' %}" class="h-3.5 w-3.5" alt="">
+                    Converted to TRF
+                </span>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="space-y-2 no-print">
+        {% for message in messages %}
+        <div class="rounded-xl border border-brand-light bg-white px-4 py-3 text-sm font-medium text-brand-darkest shadow-sm flex items-center justify-between">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" class="text-brand-mid hover:text-brand-darkest">
+                <img src="{% static 'icons/x.svg' %}" class="h-4 w-4 opacity-60" alt="Close">
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ================= PRINT-ONLY CLEAN B&W QUOTATION ================= -->
+    <div class="print-only print-doc">
+        <div class="print-header">
+            <div>
+                <h1 class="print-title">Quotation</h1>
+                <p class="print-subtitle">Textile Testing Laboratory</p>
+            </div>
+            <div style="text-align: right; font-size: 9pt;">
+                <div><strong>Quotation #:</strong> {{ quotation.quotation_no }}</div>
+                <div><strong>Date:</strong> {{ quotation.quotation_date|date:"Y-m-d" }}</div>
+                {% if quotation.valid_until %}
+                <div><strong>Valid Until:</strong> {{ quotation.valid_until|date:"Y-m-d" }}</div>
+                {% endif %}
+                <div><strong>Status:</strong> {{ quotation.get_status_display|default:quotation.status|title }}</div>
+            </div>
+        </div>
+
+        <table class="print-table">
+            <tbody>
+                <tr>
+                    <th style="width: 18%;">Customer</th>
+                    <td style="width: 32%;">
+                        <strong>{{ quotation.customer.customer_name }}</strong>
+                        {% if quotation.customer.billing_address %}<br>{{ quotation.customer.billing_address }}{% endif %}
+                        {% if quotation.customer.ntn_ftn %}<br>NTN/FTN: {{ quotation.customer.ntn_ftn }}{% endif %}
+                    </td>
+                    <th style="width: 18%;">Contact Person</th>
+                    <td style="width: 32%;">
+                        {% if quotation.customer_contact %}
+                            <strong>{{ quotation.customer_contact.contact_person }}</strong>
+                            {% if quotation.customer_contact.designation %}<br>{{ quotation.customer_contact.designation.name }}{% endif %}
+                            {% if quotation.customer_contact.phone %}<br>{{ quotation.customer_contact.phone }}{% endif %}
+                            {% if quotation.customer_contact.email %}<br>{{ quotation.customer_contact.email }}{% endif %}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="print-section-title">Quoted Tests</div>
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th class="text-center" style="width: 6%;">#</th>
+                    <th style="width: 50%;">Test Title &amp; Description</th>
+                    <th class="text-center" style="width: 10%;">Qty</th>
+                    <th class="text-right" style="width: 17%;">Rate (PKR)</th>
+                    <th class="text-right" style="width: 17%;">Total (PKR)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td class="text-center">{{ forloop.counter }}</td>
+                    <td>
+                        <strong>{{ item.test.test_title }}</strong>
+                        {% if item.test.numerical_notation %} ({{ item.test.numerical_notation }}){% endif %}
+                        {% if item.status == 'cancelled' %} <em>[Cancelled]</em>{% endif %}
+                        {% if item.sample_description %}<br>{{ item.sample_description }}{% endif %}
+                    </td>
+                    <td class="text-center">{{ item.quantity }}</td>
+                    <td class="text-right">{{ item.unit_price|floatformat:0 }}</td>
+                    <td class="text-right">{{ item.total_price|floatformat:0 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No items in this quotation.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-top: 8px;">
+            <div style="flex: 1; font-size: 8.5pt;">
+                {% if quotation.terms_and_conditions %}
+                <div style="margin-bottom: 6px;">
+                    <strong>Terms &amp; Conditions:</strong><br>
+                    <span style="white-space: pre-line;">{{ quotation.terms_and_conditions }}</span>
+                </div>
+                {% endif %}
+                {% if quotation.remarks %}
+                <div>
+                    <strong>Remarks:</strong> {{ quotation.remarks }}
+                </div>
+                {% endif %}
+            </div>
+            <table class="print-table" style="width: 240px !important; margin-bottom: 0;">
+                <tbody>
+                    <tr>
+                        <th>Subtotal</th>
+                        <td class="text-right">PKR {{ quotation.subtotal|floatformat:0 }}</td>
+                    </tr>
+                    {% if quotation.discount_percentage > 0 %}
+                    <tr>
+                        <th>Discount ({{ quotation.discount_percentage }}%)</th>
+                        <td class="text-right">- PKR {{ quotation.discount_amount|floatformat:0 }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if quotation.apply_tax %}
+                    <tr>
+                        <th>Base Amount</th>
+                        <td class="text-right">PKR {{ quotation.base_amount|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <th>Included Tax ({{ quotation.tax_percentage }}%)</th>
+                        <td class="text-right">PKR {{ quotation.tax_amount|floatformat:0 }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <th>Grand Total</th>
+                        <td class="text-right"><strong>PKR {{ quotation.grand_total|floatformat:0 }}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="print-signatures">
+            <div>
+                <div class="print-sign-line"></div>
+                <strong>Prepared By</strong><br>
+                <span>{{ quotation.created_by.full_name|default:quotation.created_by.email|default:"" }}</span>
+            </div>
+            <div>
+                <div class="print-sign-line"></div>
+                <strong>Verified &amp; Approved By</strong>
+            </div>
+            <div>
+                <div class="print-sign-line"></div>
+                <strong>Client Acceptance</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quotation Card (Screen only) -->
+    <div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm no-print">
+
+        <!-- Top Header (Screen only) -->
+        <div class="border-b border-brand-light bg-brand-soft px-6 py-4 flex flex-wrap items-center justify-between gap-4 no-print">
+            <div>
+                <h2 class="text-lg font-semibold text-brand-darkest">Quotation {{ quotation.quotation_no }}</h2>
+                <p class="text-xs text-brand-mid mt-0.5">Date: {{ quotation.quotation_date|date:"Y-m-d" }}{% if quotation.valid_until %} &bull; Valid Until: {{ quotation.valid_until|date:"Y-m-d" }}{% endif %}</p>
+            </div>
+            <div>
+                {% if quotation.status == 'converted' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-700 border border-purple-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-purple-500"></span>Converted to TRF
+                </span>
+                {% elif quotation.status == 'approved' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Approved
+                </span>
+                {% elif quotation.status == 'sent' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>Sent
+                </span>
+                {% elif quotation.status == 'rejected' %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-600 border border-red-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>Rejected
+                </span>
+                {% else %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-mid border border-brand-light">
+                    <span class="h-1.5 w-1.5 rounded-full bg-brand-mid"></span>Draft
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-brand-light bg-brand-white px-6 py-4 text-xs">
+            <div>
+                <span class="font-semibold text-brand-mid uppercase text-[11px]">Customer:</span>
+                <p class="font-medium text-brand-darkest text-sm mt-0.5">{{ quotation.customer.customer_name }}</p>
+                {% if quotation.customer.billing_address %}
+                <p class="text-brand-mid mt-0.5">{{ quotation.customer.billing_address }}</p>
+                {% endif %}
+                {% if quotation.customer.ntn_ftn %}
+                <p class="text-brand-mid mt-0.5">NTN/FTN: <span class="font-mono">{{ quotation.customer.ntn_ftn }}</span></p>
+                {% endif %}
+            </div>
+
+            <div>
+                <span class="font-semibold text-brand-mid uppercase text-[11px]">Contact Person:</span>
+                {% if quotation.customer_contact %}
+                <p class="font-medium text-brand-darkest text-sm mt-0.5">{{ quotation.customer_contact.contact_person }}</p>
+                {% if quotation.customer_contact.designation %}<p class="text-brand-mid">{{ quotation.customer_contact.designation.name }}</p>{% endif %}
+                {% if quotation.customer_contact.phone %}<p class="text-brand-mid">{{ quotation.customer_contact.phone }}</p>{% endif %}
+                {% if quotation.customer_contact.email %}<p class="text-brand-mid">{{ quotation.customer_contact.email }}</p>{% endif %}
+                {% else %}
+                <p class="text-brand-mid mt-0.5">—</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-brand-light bg-brand-soft text-brand-mid font-semibold text-xs">
+                    <tr>
+                        <th class="px-5 py-3 text-center w-12">#</th>
+                        <th class="px-5 py-3">Test Title</th>
+                        <th class="px-5 py-3 text-center w-20">Qty</th>
+                        <th class="px-5 py-3 text-right w-32">Rate (PKR)</th>
+                        <th class="px-5 py-3 text-right w-32">Total (PKR)</th>
+                        <th class="px-5 py-3 text-center w-28 no-print">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-brand-light/70">
+                    {% for item in items %}
+                    <tr class="hover:bg-brand-soft transition {% if item.status == 'cancelled' %}opacity-50 bg-brand-soft/30{% endif %}">
+                        <td class="px-5 py-3 text-center text-xs text-brand-mid">{{ forloop.counter }}</td>
+                        <td class="px-5 py-3 font-medium text-brand-darkest">
+                            <span class="{% if item.status == 'cancelled' %}line-through text-brand-mid{% endif %}">{{ item.test.test_title }}</span>
+                            {% if item.test.numerical_notation %}
+                            <span class="text-brand-mid font-mono text-xs">({{ item.test.numerical_notation }})</span>
+                            {% endif %}
+                            {% if item.sample_description %}
+                            <span class="block text-xs text-brand-mid mt-0.5">{{ item.sample_description }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-5 py-3 text-center font-bold text-xs {% if item.status == 'cancelled' %}line-through text-brand-mid{% endif %}">{{ item.quantity }}</td>
+                        <td class="px-5 py-3 text-right font-mono text-xs {% if item.status == 'cancelled' %}line-through text-brand-mid{% endif %}">PKR {{ item.unit_price|floatformat:0 }}</td>
+                        <td class="px-5 py-3 text-right font-mono font-bold text-xs {% if item.status == 'cancelled' %}line-through text-brand-mid{% else %}text-brand-darkest{% endif %}">PKR {{ item.total_price|floatformat:0 }}</td>
+                        <td class="px-5 py-3 text-center text-xs no-print">
+                            {% if item.status == 'cancelled' %}
+                            <span class="inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-600 border border-red-200">
+                                Cancelled
+                            </span>
+                            {% elif item.effective_status == 'completed' %}
+                            <span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 border border-emerald-200">
+                                Completed
+                            </span>
+                            {% elif item.effective_status == 'in_progress' %}
+                            <span class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700 border border-blue-200">
+                                In Progress
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-medium text-brand-mid border border-brand-light">
+                                Pending
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-5 py-6 text-center text-brand-mid">No items in this quotation.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Summary & Totals -->
+        <div class="border-t border-brand-light bg-brand-soft/40 px-6 py-4 flex flex-wrap items-start justify-between gap-6">
+            <div class="max-w-md text-xs text-brand-mid space-y-2">
+                {% if quotation.terms_and_conditions %}
+                <p class="font-semibold text-brand-darkest uppercase text-[11px]">Terms & Conditions:</p>
+                <p class="whitespace-pre-line">{{ quotation.terms_and_conditions }}</p>
+                {% endif %}
+                {% if quotation.remarks %}
+                <p class="font-semibold text-brand-darkest uppercase text-[11px] pt-1">Remarks:</p>
+                <p>{{ quotation.remarks }}</p>
+                {% endif %}
+            </div>
+
+            <div class="w-64 space-y-2 text-xs">
+                <div class="flex justify-between font-medium text-brand-darkest">
+                    <span>Subtotal:</span>
+                    <span class="font-mono">PKR {{ quotation.subtotal|floatformat:0 }}</span>
+                </div>
+                {% if quotation.discount_percentage > 0 %}
+                <div class="flex justify-between font-medium text-brand-accent">
+                    <span>Discount ({{ quotation.discount_percentage }}%):</span>
+                    <span class="font-mono">- PKR {{ quotation.discount_amount|floatformat:0 }}</span>
+                </div>
+                {% endif %}
+                {% if quotation.apply_tax %}
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-2.5 space-y-1 text-xs">
+                    <div class="flex justify-between font-medium text-slate-600">
+                        <span>Base Service Fee (excl. tax):</span>
+                        <span class="font-mono">PKR {{ quotation.base_amount|floatformat:0 }}</span>
+                    </div>
+                    <div class="flex justify-between font-medium text-emerald-700">
+                        <span>Included Tax ({{ quotation.tax_percentage }}%):</span>
+                        <span class="font-mono">PKR {{ quotation.tax_amount|floatformat:0 }}</span>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="flex justify-between font-bold text-base text-brand-darkest border-t border-brand-light pt-2">
+                    <span>Grand Total:</span>
+                    <span class="font-mono">PKR {{ quotation.grand_total|floatformat:0 }}</span>
+                </div>
+                {% if quotation.apply_tax %}
+                <p class="text-[10px] text-right text-emerald-700 font-medium">*(Tax is included in the Grand Total)</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ================= PRINT-ONLY OFFICIAL SIGNATURES ================= -->
+        <div class="print-only mt-12 pt-6 border-t-2 border-slate-300">
+            <div class="grid grid-cols-3 gap-8 text-center text-xs">
+                <div>
+                    <div class="border-b border-slate-800 mb-2 h-14"></div>
+                    <p class="font-bold text-slate-900">Prepared By</p>
+                    <p class="text-slate-600">{{ quotation.created_by.full_name|default:quotation.created_by.email|default:"Lab Administration" }}</p>
+                </div>
+                <div>
+                    <div class="border-b border-slate-800 mb-2 h-14"></div>
+                    <p class="font-bold text-slate-900">Verified & Approved</p>
+                    <p class="text-slate-600">Quality Manager / Lab Director</p>
+                </div>
+                <div>
+                    <div class="border-b border-slate-800 mb-2 h-14"></div>
+                    <p class="font-bold text-slate-900">Client Acceptance</p>
+                    <p class="text-slate-600">Signature & Company Stamp</p>
+                </div>
+            </div>
+            <div class="mt-6 text-center text-[10px] text-slate-500 border-t border-slate-200 pt-2">
+                This is a computer-generated official quotation issued by the Laboratory Management System.
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================= REVISION HISTORY ================= -->
+    {% if revisions %}
+    <div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm no-print">
+        <div class="border-b border-brand-light bg-brand-soft px-6 py-3.5 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-brand-mid">Revision History</h2>
+            <span class="rounded-full bg-brand-white border border-brand-light px-2.5 py-0.5 text-xs font-medium text-brand-mid">
+                {{ revisions.count }}
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="border-b border-brand-light bg-brand-soft text-brand-mid font-semibold">
+                    <tr>
+                        <th class="px-5 py-3 w-16">#</th>
+                        <th class="px-5 py-3">Date</th>
+                        <th class="px-5 py-3">User</th>
+                        <th class="px-5 py-3">Changes</th>
+                        <th class="px-5 py-3">Reason</th>
+                        <th class="px-5 py-3 text-right">Adjustment</th>
+                        <th class="px-5 py-3 text-right">Revised Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-brand-light/70">
+                    {% for rev in revisions %}
+                    <tr class="hover:bg-brand-soft transition">
+                        <td class="px-5 py-3 font-semibold text-brand-darkest">Rev-{{ rev.revision_no }}</td>
+                        <td class="px-5 py-3 text-brand-mid">{{ rev.created_at|date:"Y-m-d" }}</td>
+                        <td class="px-5 py-3 text-brand-darkest font-medium">{{ rev.created_by.full_name|default:rev.created_by.email|default:"—" }}</td>
+                        <td class="px-5 py-3">
+                            <div class="flex flex-wrap gap-1">
+                                {% for r_item in rev.items.all %}
+                                <span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium
+                                    {% if r_item.action == 'removed' %}bg-red-50 text-red-600 line-through border border-red-100{% else %}bg-brand-soft text-brand-darkest border border-brand-light{% endif %}">
+                                    {% if r_item.action == 'removed' %}−{% else %}+{% endif %} {{ r_item.test.test_title }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td class="px-5 py-3 text-brand-mid">{{ rev.reason|default:"—" }}</td>
+                        <td class="px-5 py-3 text-right font-mono font-medium {% if rev.net_adjustment < 0 %}text-red-600{% else %}text-brand-darkest{% endif %}">
+                            {% if rev.net_adjustment > 0 %}+{% endif %}PKR {{ rev.net_adjustment|floatformat:0 }}
+                        </td>
+                        <td class="px-5 py-3 text-right font-mono font-bold text-brand-darkest">PKR {{ rev.revised_grand_total|floatformat:0 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- ================= EDIT QUOTATION OVERLAY MODAL ================= -->
+<div id="editQuotationModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm no-print">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-brand-light bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">Edit Quotation ({{ quotation.quotation_no }})</h2>
+            <button type="button" onclick="closeEditQuotationModal()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+
+        <form method="post" action="{% url 'quotation_update' quotation.id %}" class="space-y-6 p-6">
+            {% csrf_token %}
+
+            <div>
+                <div class="mb-4 border-b border-brand-light pb-2">
+                    <h3 class="text-base font-semibold text-brand-darkest">Quotation Settings</h3>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Status</label>
+                        <select name="status"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="draft" {% if quotation.status == 'draft' %}selected{% endif %}>Draft</option>
+                            <option value="sent" {% if quotation.status == 'sent' %}selected{% endif %}>Sent</option>
+                            <option value="approved" {% if quotation.status == 'approved' %}selected{% endif %}>Approved</option>
+                            <option value="rejected" {% if quotation.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Valid Until Date</label>
+                        <input type="date" name="valid_until" value="{{ quotation.valid_until|date:'Y-m-d' }}"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Discount Percentage (%)</label>
+                        <input type="number" step="0.01" name="discount_percentage" value="{{ quotation.discount_percentage }}"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+
+                    <!-- Tax Toggle & Input -->
+                    <div class="sm:col-span-2 rounded-xl border border-brand-light bg-brand-soft/50 p-4 transition">
+                        <div class="flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" name="apply_tax" id="editApplyTaxToggle" {% if quotation.apply_tax %}checked{% endif %} onchange="toggleEditTax(this.checked)" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600 shadow-inner"></div>
+                                </label>
+                                <div>
+                                    <span class="text-sm font-bold text-brand-darkest">Apply Tax (Price Includes Tax)</span>
+                                    <p class="text-xs text-brand-mid">Reverse calculate tax from total (customer final price remains unchanged)</p>
+                                </div>
+                            </div>
+
+                            <div id="editTaxInputContainer" class="{% if not quotation.apply_tax %}hidden{% else %}flex{% endif %} items-center gap-2">
+                                <label class="text-xs font-semibold text-brand-darkest">Tax Percentage (%):</label>
+                                <input type="number" step="0.01" min="0" max="100" name="tax_percentage" id="editTaxPercentageInput" value="{{ quotation.tax_percentage|default:'0.00' }}"
+                                    class="w-28 rounded-lg border border-brand-light bg-white px-3 py-1.5 text-xs font-semibold text-brand-darkest focus:border-brand-accent focus:outline-none shadow-xs">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Contact Person</label>
+                        <select name="customer_contact"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="">-- None --</option>
+                            {% for c in quotation.customer.contacts.all %}
+                            <option value="{{ c.id }}" {% if quotation.customer_contact_id == c.id %}selected{% endif %}>{{ c.contact_person }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Terms & Conditions</label>
+                        <textarea name="terms_and_conditions" rows="3"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">{{ quotation.terms_and_conditions }}</textarea>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="mb-1 block text-sm font-medium text-brand-darkest">Remarks / Internal Notes</label>
+                        <textarea name="remarks" rows="2"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">{{ quotation.remarks }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
+                <button type="button" onclick="closeEditQuotationModal()"
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid hover:bg-brand-pale">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ================= CONVERT TO TRF OVERLAY MODAL ================= -->
+<div id="convertToTrfModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm no-print">
+    <div class="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-brand-light bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <div>
+                <h2 class="text-lg font-semibold text-brand-darkest">Generate TRF from Quotation</h2>
+                <p class="text-xs text-brand-mid mt-0.5">Quotation {{ quotation.quotation_no }} &bull; {{ quotation.customer.customer_name }}</p>
+            </div>
+            <button type="button" onclick="closeConvertToTrfModal()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+
+        <form method="post" action="{% url 'quotation_convert_to_trf' quotation.id %}" class="space-y-6 p-6">
+            {% csrf_token %}
+
+            <!-- Customer & Timeline Information -->
+            <div>
+                <div class="mb-3 border-b border-brand-light pb-2">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-brand-darkest">1. Timeline & Contact Information</h3>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Customer</label>
+                        <input type="text" value="{{ quotation.customer.customer_name }}" disabled
+                            class="w-full rounded-xl border border-brand-light bg-slate-100 px-3.5 py-2.5 text-xs font-medium text-brand-darkest cursor-not-allowed">
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Contact Person</label>
+                        <select name="customer_contact"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="">-- None --</option>
+                            {% for c in quotation.customer.contacts.all %}
+                            <option value="{{ c.id }}" {% if quotation.customer_contact_id == c.id %}selected{% endif %}>{{ c.contact_person }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Receiving Date *</label>
+                        <input type="date" name="receiving_date" value="{{ today_date }}" required
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Delivery Date *</label>
+                        <input type="date" name="delivery_date" value="{{ default_delivery_date }}" required
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Physical Sample Details -->
+            <div>
+                <div class="mb-3 border-b border-brand-light pb-2">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-brand-darkest">2. Sample Information</h3>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="sm:col-span-2">
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Sample Description / Title</label>
+                        <input type="text" name="sample_description"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+
+                    <div>
+                        <div class="mb-1 flex items-center justify-between">
+                            <label class="block text-xs font-semibold text-brand-darkest">Sample Type</label>
+                            <a href="{% url 'sample_type_management' %}" target="_blank"
+                                class="text-[10px] font-semibold text-brand-accent hover:underline" title="Manage Sample Types in sidebar">+ Add New</a>
+                        </div>
+                        <select name="sample_type"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="">-- Select Sample Type --</option>
+                            {% for st in sample_types %}
+                            <option value="{{ st.name }}">{{ st.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Color / Shade</label>
+                        <input type="text" name="sample_color"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Lot / Reference No.</label>
+                        <input type="text" name="sample_reference"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Return Sample to Customer?</label>
+                        <select name="return_sample"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Special Test Instructions / Remarks</label>
+                        <textarea name="special_requirements" rows="2"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conformity & Standards -->
+            <div>
+                <div class="mb-3 border-b border-brand-light pb-2">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-brand-darkest">3. Conformity & Compliance</h3>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Statement of Conformity</label>
+                        <select name="statement_of_conformity"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Deviation from Standard</label>
+                        <select name="deviation_from_standard"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Opinion Required</label>
+                        <select name="opinion_required"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="no">No</option>
+                            <option value="yes">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label class="mb-1 block text-xs font-semibold text-brand-darkest">Type of Statement of Conformity</label>
+                        <input type="text" name="type_of_statement_of_conformity"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3.5 py-2.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quotation Items Preview -->
+            <div class="rounded-xl bg-brand-soft/70 border border-brand-light p-4 text-xs space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-brand-darkest uppercase tracking-wider text-[11px]">Transferred Tests ({{ items|length }})</span>
+                    <span class="font-mono font-bold text-brand-darkest">Total: PKR {{ quotation.grand_total|floatformat:0 }}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                    {% for item in items %}
+                    <span class="inline-flex items-center gap-1.5 rounded-lg bg-white border border-brand-light/80 px-2.5 py-1 text-[11px] text-brand-darkest shadow-2xs">
+                        <span class="font-semibold">{{ item.test.test_title }}</span>
+                        {% if item.quantity > 1 %}<span class="text-brand-mid font-bold">x{{ item.quantity }}</span>{% endif %}
+                        <span class="text-brand-mid font-mono text-[10px]">(PKR {{ item.total_price|floatformat:0 }})</span>
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
+                <button type="button" onclick="closeConvertToTrfModal()"
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid hover:bg-brand-pale transition">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-mid-dark transition">
+                    <img src="{% static 'icons/check-circle.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
+                    Generate TRF
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ================= REVISE SCOPE OVERLAY MODAL ================= -->
+<div id="reviseScopeModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm no-print">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-brand-light bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <div>
+                <h2 class="text-lg font-semibold text-brand-darkest">Revise Scope ({{ quotation.quotation_no }})</h2>
+            </div>
+            <button type="button" onclick="closeReviseScopeModal()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+
+        <form method="post" action="{% url 'quotation_revise_scope' quotation.id %}" class="space-y-6 p-6">
+            {% csrf_token %}
+
+            <div>
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">Reason</label>
+                <input type="text" name="reason"
+                    class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+            </div>
+
+            <!-- Remove Active Tests -->
+            <div>
+                <div class="mb-3 border-b border-brand-light pb-2">
+                    <h3 class="text-sm font-semibold text-brand-darkest">Select Tests to Remove</h3>
+                </div>
+
+                <div class="overflow-hidden rounded-xl border border-brand-light">
+                    <table class="w-full text-left text-xs">
+                        <thead class="border-b border-brand-light bg-brand-soft text-brand-mid font-semibold">
+                            <tr>
+                                <th class="px-4 py-2.5 text-center w-14">Remove</th>
+                                <th class="px-4 py-2.5">Test Title</th>
+                                <th class="px-4 py-2.5 text-center">Status</th>
+                                <th class="px-4 py-2.5 text-center">Qty</th>
+                                <th class="px-4 py-2.5 text-right">Price</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-brand-light/70">
+                            {% for item in items %}
+                            {% if item.status == 'active' %}
+                            <tr class="hover:bg-brand-soft transition">
+                                <td class="px-4 py-2.5 text-center">
+                                    {% if item.is_completed_in_lab %}
+                                    <input type="checkbox" disabled class="rounded border-slate-300 text-slate-400 cursor-not-allowed" title="Completed in lab">
+                                    {% else %}
+                                    <input type="checkbox" name="cancel_items[]" value="{{ item.id }}"
+                                        class="h-4 w-4 rounded border-brand-light text-brand-darkest focus:ring-brand-accent cursor-pointer">
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-2.5 font-medium text-brand-darkest">
+                                    {{ item.test.test_title }}
+                                    {% if item.test.numerical_notation %}
+                                    <span class="text-brand-mid font-mono text-[10px]">({{ item.test.numerical_notation }})</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-2.5 text-center">
+                                    {% if item.is_completed_in_lab %}
+                                    <span class="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-[10px] font-medium">Completed</span>
+                                    {% elif item.effective_status == 'in_progress' %}
+                                    <span class="rounded-full bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 text-[10px] font-medium">In Progress</span>
+                                    {% else %}
+                                    <span class="rounded-full bg-brand-soft text-brand-mid border border-brand-light px-2 py-0.5 text-[10px] font-medium">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-2.5 text-center font-medium">{{ item.quantity }}</td>
+                                <td class="px-4 py-2.5 text-right font-mono font-medium">PKR {{ item.total_price|floatformat:0 }}</td>
+                            </tr>
+                            {% endif %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="px-4 py-3 text-center text-brand-mid">No active tests.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add New Tests -->
+            <div>
+                <div class="mb-3 flex items-center justify-between border-b border-brand-light pb-2">
+                    <h3 class="text-sm font-semibold text-brand-darkest">Add New Tests</h3>
+                    <button type="button" onclick="addNewRevisionTestRow()"
+                        class="rounded-lg border border-brand-light bg-brand-white px-2.5 py-1 text-xs font-medium text-brand-darkest hover:border-brand-accent hover:bg-brand-soft transition">
+                        + Add Test
+                    </button>
+                </div>
+
+                <div class="overflow-hidden rounded-xl border border-brand-light">
+                    <table class="w-full text-left text-xs" id="revisionAddTestsTable">
+                        <thead class="border-b border-brand-light bg-brand-soft text-brand-mid font-semibold">
+                            <tr>
+                                <th class="px-3.5 py-2.5">Test</th>
+                                <th class="px-3.5 py-2.5 w-20 text-center">Qty</th>
+                                <th class="px-3 py-2.5 w-10 text-center"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="revisionAddTestsBody" class="divide-y divide-brand-light/70">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
+                <button type="button" onclick="closeReviseScopeModal()"
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid hover:bg-brand-pale">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-mid-dark">
+                    Save Revision
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Template for Test Selection Options -->
+<template id="testOptionsTemplate">
+    <option value="">-- Choose Test --</option>
+    {% for t in all_tests %}
+    <option value="{{ t.id }}" data-price="{{ t.price_pkr|default:0 }}">
+        {{ t.test_title }} {% if t.numerical_notation %}({{ t.numerical_notation }}){% endif %} - PKR {{ t.price_pkr|floatformat:0 }} [{{ t.laboratory.name }}]
+    </option>
+    {% endfor %}
+</template>
+
+<script>
+    const editQuotationModal = document.getElementById("editQuotationModal");
+    const convertToTrfModal = document.getElementById("convertToTrfModal");
+    const reviseScopeModal = document.getElementById("reviseScopeModal");
+
+    function openEditQuotationModal() {
+        if (!editQuotationModal) return;
+        editQuotationModal.classList.remove("hidden");
+        editQuotationModal.classList.add("flex");
+        document.body.classList.add("overflow-hidden");
+    }
+
+    function closeEditQuotationModal() {
+        if (!editQuotationModal) return;
+        editQuotationModal.classList.add("hidden");
+        editQuotationModal.classList.remove("flex");
+        document.body.classList.remove("overflow-hidden");
+    }
+
+    function toggleEditTax(checked) {
+        const container = document.getElementById('editTaxInputContainer');
+        if (checked) {
+            container.classList.remove('hidden');
+            container.classList.add('flex');
+        } else {
+            container.classList.add('hidden');
+            container.classList.remove('flex');
+        }
+    }
+
+    if (editQuotationModal) {
+        editQuotationModal.addEventListener("click", function (e) {
+            if (e.target === editQuotationModal) closeEditQuotationModal();
+        });
+    }
+
+    function openConvertToTrfModal() {
+        if (!convertToTrfModal) return;
+        convertToTrfModal.classList.remove("hidden");
+        convertToTrfModal.classList.add("flex");
+        document.body.classList.add("overflow-hidden");
+    }
+
+    function closeConvertToTrfModal() {
+        if (!convertToTrfModal) return;
+        convertToTrfModal.classList.add("hidden");
+        convertToTrfModal.classList.remove("flex");
+        document.body.classList.remove("overflow-hidden");
+    }
+
+    if (convertToTrfModal) {
+        convertToTrfModal.addEventListener("click", function (e) {
+            if (e.target === convertToTrfModal) closeConvertToTrfModal();
+        });
+    }
+
+    function openReviseScopeModal() {
+        if (!reviseScopeModal) return;
+        reviseScopeModal.classList.remove("hidden");
+        reviseScopeModal.classList.add("flex");
+        document.body.classList.add("overflow-hidden");
+        const tbody = document.getElementById("revisionAddTestsBody");
+        if (tbody && tbody.children.length === 0) {
+            addNewRevisionTestRow();
+        }
+    }
+
+    function closeReviseScopeModal() {
+        if (!reviseScopeModal) return;
+        reviseScopeModal.classList.add("hidden");
+        reviseScopeModal.classList.remove("flex");
+        document.body.classList.remove("overflow-hidden");
+    }
+
+    if (reviseScopeModal) {
+        reviseScopeModal.addEventListener("click", function (e) {
+            if (e.target === reviseScopeModal) closeReviseScopeModal();
+        });
+    }
+
+    function addNewRevisionTestRow() {
+        const tbody = document.getElementById("revisionAddTestsBody");
+        const template = document.getElementById("testOptionsTemplate");
+        if (!tbody || !template) return;
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-brand-soft/60 transition";
+        tr.innerHTML = `
+            <td class="px-3.5 py-2">
+                <select name="add_test_ids[]" class="w-full rounded-lg border border-brand-light bg-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    ${template.innerHTML}
+                </select>
+            </td>
+            <td class="px-3.5 py-2 text-center">
+                <input type="number" name="add_quantities[]" value="1" min="1" class="w-16 rounded-lg border border-brand-light bg-white px-2 py-1.5 text-xs text-center font-bold text-brand-darkest focus:border-brand-accent focus:outline-none">
+            </td>
+            <td class="px-3 py-2 text-center">
+                <button type="button" onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700 font-bold text-sm" title="Remove">✕</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+            if (editQuotationModal && !editQuotationModal.classList.contains("hidden")) {
+                closeEditQuotationModal();
+            }
+            if (convertToTrfModal && !convertToTrfModal.classList.contains("hidden")) {
+                closeConvertToTrfModal();
+            }
+            if (reviseScopeModal && !reviseScopeModal.classList.contains("hidden")) {
+                closeReviseScopeModal();
+            }
+        }
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('convert') === '1') {
+        openConvertToTrfModal();
+    }
+</script>
+{% endblock %}

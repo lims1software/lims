@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Job Cards - Laboratory Execution{% endblock %}
+{% block page_heading %}Job Cards{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-semibold text-brand-darkest">Job Cards</h1>
+</div>
+
+{% if messages %}
+<div class="mb-4 space-y-2">
+    {% for message in messages %}
+    <div class="rounded-xl border border-brand-light bg-white px-4 py-3 text-sm font-medium text-brand-darkest shadow-sm">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- SEARCH & FILTER -->
+<div class="mb-4 rounded-2xl border border-brand-light bg-white p-3 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="relative w-full max-w-md">
+            <img src="{% static 'icons/search.svg' %}" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-50" alt="">
+            <input type="text" id="jcSearch" placeholder="Search by Job Card # or customer name"
+                class="w-full rounded-xl border border-brand-light bg-brand-white py-2.5 pl-10 pr-4 text-sm text-brand-darkest placeholder:text-brand-mid/50 focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
+        </div>
+
+        <form method="get" class="flex flex-wrap items-center gap-3">
+            <select name="lab" onchange="this.form.submit()"
+                class="rounded-xl border border-brand-light bg-white px-3 py-2 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                <option value="">All Laboratories</option>
+                {% for l in labs %}
+                <option value="{{ l.id }}" {% if lab_filter == l.id|stringformat:"s" %}selected{% endif %}>{{ l.name }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="status" onchange="this.form.submit()"
+                class="rounded-xl border border-brand-light bg-white px-3 py-2 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none">
+                <option value="">All Statuses</option>
+                <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+        </form>
+    </div>
+</div>
+
+<!-- JOB CARDS TABLE -->
+<div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b border-brand-light bg-brand-soft text-left">
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Job Card #</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">TRF</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Customer</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Laboratory</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Status</th>
+                    <th class="px-5 py-3.5 text-right font-semibold text-brand-mid">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="jcTableBody">
+                {% for jc in page_obj %}
+                <tr class="jc-row border-b border-brand-light/70 hover:bg-brand-soft transition"
+                    data-search="{{ jc.job_card_no|lower }} {{ jc.trf.customer.customer_name|lower }} {{ jc.laboratory.name|lower }}">
+
+                    <td class="px-5 py-3.5 font-semibold text-brand-accent">
+                        <a href="{% url 'job_card_detail' jc.id %}" class="hover:underline">
+                            {{ jc.job_card_no }}
+                        </a>
+                    </td>
+
+                    <td class="px-5 py-3.5">
+                        <a href="{% url 'trf_detail' jc.trf.id %}" class="font-medium text-brand-mid hover:text-brand-darkest hover:underline">
+                            {{ jc.trf.trf_id }}
+                        </a>
+                    </td>
+
+                    <td class="px-5 py-3.5 font-medium text-brand-darkest">{{ jc.trf.customer.customer_name }}</td>
+                    <td class="px-5 py-3.5 font-semibold text-brand-darkest">{{ jc.laboratory.name }}</td>
+
+                    <td class="px-5 py-3.5">
+                        {% if jc.status == 'completed' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Completed
+                        </span>
+                        {% elif jc.status == 'in_progress' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+                            <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>In Progress
+                        </span>
+                        {% elif jc.status == 'rejected' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600">
+                            <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>Rejected
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
+                            {{ jc.status|title }}
+                        </span>
+                        {% endif %}
+                    </td>
+
+                    <td class="px-5 py-3.5">
+                        <div class="flex items-center justify-end">
+                            <a href="{% url 'job_card_detail' jc.id %}"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-brand-light bg-white px-3 py-1.5 text-xs font-medium text-brand-darkest hover:border-brand-accent hover:bg-brand-accent/10"
+                                title="View Tests">
+                                <img src="{% static 'icons/eye.svg' %}" class="h-3.5 w-3.5 opacity-70" alt="">
+                                Tests
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-5 py-10 text-center text-sm text-brand-mid">
+                        No Job Cards generated yet. Job Cards are generated when TRF is marked as received.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include 'includes/pagination.html' %}
+</div>
+
+<script>
+    const jcSearch = document.getElementById("jcSearch");
+    if (jcSearch) {
+        jcSearch.addEventListener("input", function () {
+            const query = this.value.toLowerCase().trim();
+            document.querySelectorAll(".jc-row").forEach(function (row) {
+                const text = row.dataset.search || "";
+                row.classList.toggle("hidden", !text.includes(query));
+            });
+        });
+    }
+</script>
+{% endblock %}

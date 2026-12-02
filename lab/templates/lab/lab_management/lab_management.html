@@ -6,11 +6,13 @@
 
 <div class="mb-6 flex items-center justify-between">
     <h1 class="text-2xl font-semibold text-brand-darkest">Labs</h1>
+    {% if can_create_labs %}
     <button type="button" onclick="openCreateLabModal()"
         class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent">
         <img src="{% static 'icons/plus.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
         Add Lab
     </button>
+    {% endif %}
 </div>
 
 <!-- =================== Search =================== -->
@@ -54,12 +56,15 @@
         {% endfor %}
     </div>
     {% else %}
+    
     <div class="px-5 py-10 text-center">
         <h3 class="text-sm font-semibold text-brand-darkest">No labs found.</h3>
+        {% if can_create_labs %}
         <button type="button" onclick="openCreateLabModal()"
             class="mt-4 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
             Add Lab
         </button>
+        {% endif %}
     </div>
     {% endif %}
 </div>

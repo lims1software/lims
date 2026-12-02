@@ -1,5 +1,5 @@
 from django import forms
-from .models import Lab, Designation,Customer, CustomerContact , ParentCompany, TestType, Test
+from .models import Lab, Designation, Customer, CustomerContact, ParentCompany, TestType, SampleType, Test
 from django.contrib.auth import get_user_model
 INPUT_CLASS= (
     "w-full px-3.5 py-2.5 border border-[#E0D4C6] rounded-xl "
@@ -207,6 +207,16 @@ class TestTypeForm(forms.ModelForm):
         fields = ["name"]
         widgets = {
             "name": forms.TextInput(attrs={"class": INPUT_CLASS, "placeholder": "Name of Test Type"}),
+        }
+
+
+class SampleTypeForm(forms.ModelForm):
+    class Meta:
+        model = SampleType
+        fields = ["name", "description"]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": INPUT_CLASS, "placeholder": "Name of Sample Type (e.g. Fabric, Yarn)"}),
+            "description": forms.Textarea(attrs={"class": INPUT_CLASS, "placeholder": "Description / Notes (Optional)", "rows": 3}),
         }
 
 

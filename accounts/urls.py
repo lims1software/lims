@@ -1,6 +1,28 @@
 from django.urls import path
-from .views import login_view,logout_view,dashboard,role_management,role_delete, role_edit ,permission_management, user_delete , user_list, user_create, user_edit,permission_edit,permission_delete,module_management,module_edit,module_delete,audit_log_view, my_profile
+from .views import (
+    landing_page,
+    login_view,
+    logout_view,
+    dashboard,
+    role_management,
+    role_delete,
+    role_edit,
+    permission_management,
+    user_delete,
+    user_list,
+    user_create,
+    user_edit,
+    permission_edit,
+    permission_delete,
+    module_management,
+    module_edit,
+    module_delete,
+    audit_log_view,
+    my_profile,
+)
+
 urlpatterns = [
+    path('', landing_page, name='landing_page'),
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
     path('dashboard/', dashboard, name='dashboard'),

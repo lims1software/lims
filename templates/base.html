@@ -16,6 +16,187 @@
         .sidebar-scroll {
             scrollbar-width: none;
         }
+
+        /* Screen only */
+        @media screen {
+            .print-only {
+                display: none !important;
+            }
+        }
+
+        /* Clean Black & White Document Print Styles */
+        @media print {
+            /* 1. Hide all web chrome, navigation, interactive controls, and screen-only layouts */
+            #sidebar,
+            aside,
+            header,
+            footer,
+            nav,
+            #sidebarToggleIcon,
+            .no-print,
+            button,
+            form:not(.print-preserve),
+            input,
+            select,
+            textarea,
+            .fixed,
+            .backdrop-blur-sm,
+            [id*="Modal"],
+            [id*="modal"],
+            .alert-message,
+            .breadcrumb-nav {
+                display: none !important;
+            }
+
+            /* 2. Reset body & main layout to pure white & black */
+            *, *::before, *::after {
+                color: #000000 !important;
+                background: transparent !important;
+                background-color: transparent !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+            }
+
+            body, html {
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-family: Arial, Helvetica, sans-serif !important;
+                font-size: 10pt !important;
+                line-height: 1.4 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            .flex.min-h-screen {
+                display: block !important;
+                min-height: auto !important;
+            }
+
+            #mainContent, main, section {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                position: static !important;
+                display: block !important;
+            }
+
+            a {
+                color: #000000 !important;
+                text-decoration: none !important;
+            }
+
+            a[href]:after {
+                content: none !important;
+            }
+
+            /* 3. Dedicated Print Document Helpers */
+            .print-only {
+                display: block !important;
+            }
+
+            .print-doc {
+                width: 100% !important;
+                color: #000000 !important;
+                background: #ffffff !important;
+            }
+
+            .print-header {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: flex-end !important;
+                border-bottom: 2px solid #000000 !important;
+                padding-bottom: 10px !important;
+                margin-bottom: 14px !important;
+            }
+
+            .print-title {
+                font-size: 18pt !important;
+                font-weight: 700 !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.04em !important;
+                margin: 0 !important;
+                line-height: 1.15 !important;
+            }
+
+            .print-subtitle {
+                font-size: 9pt !important;
+                margin-top: 2px !important;
+            }
+
+            .print-section-title {
+                font-size: 10pt !important;
+                font-weight: 700 !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.03em !important;
+                margin: 14px 0 6px 0 !important;
+                border-bottom: 1px solid #000000 !important;
+                padding-bottom: 3px !important;
+            }
+
+            .print-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                margin-bottom: 12px !important;
+                font-size: 9pt !important;
+                page-break-inside: auto !important;
+            }
+
+            .print-table thead {
+                display: table-header-group !important;
+            }
+
+            .print-table tr {
+                page-break-inside: avoid !important;
+                page-break-after: auto !important;
+            }
+
+            .print-table th,
+            .print-table td {
+                border: 1px solid #222222 !important;
+                padding: 5px 7px !important;
+                vertical-align: top !important;
+                text-align: left !important;
+                color: #000000 !important;
+            }
+
+            .print-table th {
+                font-weight: 700 !important;
+                background-color: #f2f2f2 !important;
+            }
+
+            .print-table .text-right {
+                text-align: right !important;
+            }
+
+            .print-table .text-center {
+                text-align: center !important;
+            }
+
+            .print-signatures {
+                display: grid !important;
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 24px !important;
+                margin-top: 32px !important;
+                text-align: center !important;
+                font-size: 9pt !important;
+                page-break-inside: avoid !important;
+            }
+
+            .print-sign-line {
+                border-bottom: 1px solid #000000 !important;
+                height: 36px !important;
+                margin-bottom: 5px !important;
+            }
+
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm;
+            }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
@@ -289,6 +470,17 @@
                         </a>
                         {% endif %}
 
+                        {% if can_view_sample_types or can_view_test_development %}
+                        <a href="{% url 'sample_type_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
+                        {% if request.resolver_match.url_name == 'sample_type_management' %}
+                            bg-brand-accent/15 text-brand-accent-lt
+                        {% else %}
+                            text-white/50 hover:bg-white/5 hover:text-white
+                        {% endif %}">
+                            Sample Types
+                        </a>
+                        {% endif %}
+
                         {% if can_view_tests %}
                         <a href="{% url 'test_management' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
                         {% if request.resolver_match.url_name == 'test_management' or request.resolver_match.url_name == 'test_create' or request.resolver_match.url_name == 'test_edit' %}
@@ -297,6 +489,17 @@
                             text-white/50 hover:bg-white/5 hover:text-white
                         {% endif %}">
                             Tests
+                        </a>
+                        {% endif %}
+
+                        {% if can_view_test_parameters %}
+                        <a href="{% url 'test_parameter_list' %}" class="block truncate rounded-lg px-3 py-2 text-sm transition
+                        {% if 'test_parameter' in request.resolver_match.url_name %}
+                            bg-brand-accent/15 text-brand-accent-lt
+                        {% else %}
+                            text-white/50 hover:bg-white/5 hover:text-white
+                        {% endif %}">
+                            Parameter Register
                         </a>
                         {% endif %}
 
@@ -309,6 +512,7 @@
                
 
                 <!-- =======================Jobs======================== -->
+                {% if can_view_jobs %}
                 <div class="mt-2">
 
                     <button type="button" onclick="toggleMenu('jobsMenu', 'jobsArrow')" title="Jobs"
@@ -328,21 +532,41 @@
 
                     <!-- ========================jobs Submenu======================== -->
                     <div id="jobsMenu" class="nav-submenu ml-4 hidden space-y-1 border-l border-white/10 pl-3">
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
+                        {% if can_view_quotations %}
+                        <a href="{% url 'quotation_list' %}"
+                            class="block truncate rounded-lg px-3 py-2 text-sm transition
+                            {% if 'quotation' in request.resolver_match.url_name %}bg-brand-accent/15 text-brand-accent-lt{% else %}text-white/50 hover:bg-white/5 hover:text-white{% endif %}">
                             Quotations
                         </a>
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
+                        {% endif %}
+
+                        {% if can_view_trfs %}
+                        <a href="{% url 'trf_list' %}"
+                            class="block truncate rounded-lg px-3 py-2 text-sm transition
+                            {% if 'trf' in request.resolver_match.url_name %}bg-brand-accent/15 text-brand-accent-lt{% else %}text-white/50 hover:bg-white/5 hover:text-white{% endif %}">
                             TRFs
                         </a>
-                        <a href="#"
-                            class="block truncate rounded-lg px-3 py-2 text-sm text-white/50 hover:bg-white/5 hover:text-white">
-                            Samples
+                        {% endif %}
+
+                        {% if can_view_job_cards %}
+                        <a href="{% url 'job_card_list' %}"
+                            class="block truncate rounded-lg px-3 py-2 text-sm transition
+                            {% if 'job_card' in request.resolver_match.url_name %}bg-brand-accent/15 text-brand-accent-lt{% else %}text-white/50 hover:bg-white/5 hover:text-white{% endif %}">
+                            Job Cards
                         </a>
+                        {% endif %}
+
+                        {% if can_view_invoices %}
+                        <a href="{% url 'invoice_list' %}"
+                            class="block truncate rounded-lg px-3 py-2 text-sm transition
+                            {% if 'invoice' in request.resolver_match.url_name %}bg-brand-accent/15 text-brand-accent-lt{% else %}text-white/50 hover:bg-white/5 hover:text-white{% endif %}">
+                            Invoices
+                        </a>
+                        {% endif %}
                     </div>
 
                 </div>
+                {% endif %}
 
               
                 
@@ -513,6 +737,7 @@
             ];           
              const testDevelopmentPages = [
                 'test_type_management',
+                'sample_type_management',
                 'test_management',
                 'test_create',
                 'test_edit'
@@ -541,6 +766,25 @@
             if (labManagementPages.includes(currentPage)) {
                 const menu = document.getElementById('labManagementMenu');
                 const arrow = document.getElementById('labManagementArrow');
+
+                if (menu && arrow) {
+                    menu.classList.remove('hidden');
+                    arrow.classList.add('rotate-90');
+                }
+            }
+
+            const jobsPages = [
+                'quotation_list',
+                'quotation_detail',
+                'trf_list',
+                'trf_detail',
+                'job_card_list',
+                'job_card_detail'
+            ];
+
+            if (jobsPages.includes(currentPage)) {
+                const menu = document.getElementById('jobsMenu');
+                const arrow = document.getElementById('jobsArrow');
 
                 if (menu && arrow) {
                     menu.classList.remove('hidden');

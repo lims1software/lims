@@ -5,6 +5,8 @@ from django.http import JsonResponse
 from django.urls import reverse
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.contrib.contenttypes.models import ContentType
+from django.db.models import Q
 from auditlog.models import LogEntry
 import json
 import ast
@@ -12,16 +14,37 @@ from .decorators import role_required
 from .models import Role, PagePermission, CustomUser, PermissionModule
 from .forms import (UserCreateForm, UserEditForm, PagePermissionForm, PermissionModuleForm,)
 
+def landing_page(request):
+    """
+    Public landing page for the LIMS software at '/'.
+    Displays system overview, features, parameter register, and login button.
+    """
+    total_tests = 0
+    total_params = 0
+    try:
+        from lab.models import Test, TestParameter
+        total_tests = Test.objects.count()
+        total_params = TestParameter.objects.count()
+    except Exception:
+        pass
+
+    return render(request, 'accounts/landing_page.html', {
+        'total_tests': total_tests,
+        'total_params': total_params,
+    })
+
+
 def login_view(request):
+    next_url = request.GET.get('next') or request.POST.get('next')
     if request.user.is_authenticated:
-        return redirect('dashboard')
+        return redirect(next_url if next_url else 'dashboard')
     if request.method == 'POST':
         email = request.POST.get('email')
         password = request.POST.get('password')
         user = authenticate(request, email=email, password=password)
         if user is not None:
             login(request, user)
-            return redirect('dashboard')
+            return redirect(next_url if next_url else 'dashboard')
         return render(request, 'accounts/login.html', {
             'error': 'Email or password is incorrect'
         })
@@ -111,20 +134,14 @@ def role_edit(request, role_id):
 @login_required
 @role_required('permission_management')
 def permission_management(request):
-    roles = Role.objects.all()
-    permissions = PagePermission.objects.select_related(
-        'module'
-    ).all()
+    roles = Role.objects.all().order_by('name')
     selected_role = None
     selected_permissions = []
 
     role_id = request.GET.get('role')
 
-
     # =============================== Selected Role ===============================
-
     if role_id:
-
         selected_role = get_object_or_404(
             Role,
             id=role_id
@@ -135,6 +152,31 @@ def permission_management(request):
                 flat=True
             )
         )
+
+    # Modules and subgroups structured data
+    modules_data = []
+    all_modules = PermissionModule.objects.prefetch_related('permissions').order_by('order', 'name')
+    all_permissions_count = 0
+
+    for mod in all_modules:
+        perms = list(mod.permissions.all().order_by('order', 'id'))
+        if not perms:
+            continue
+        all_permissions_count += len(perms)
+        subgroups_dict = {}
+        for p in perms:
+            sg = p.subgroup or 'General'
+            if sg not in subgroups_dict:
+                subgroups_dict[sg] = []
+            subgroups_dict[sg].append(p)
+
+        subgroups_list = [{'name': sg, 'permissions': p_list} for sg, p_list in subgroups_dict.items()]
+        modules_data.append({
+            'module': mod,
+            'subgroups': subgroups_list,
+            'all_permissions': perms,
+        })
+
     if request.user.is_superuser:
         can_permission_create = True
         can_permission_edit = True
@@ -153,6 +195,7 @@ def permission_management(request):
             roles=role,
             url_name='permission_delete'
         ).exists()
+
     if (
         request.method == 'POST'
         and request.POST.get('action') == 'create_permission'
@@ -172,6 +215,7 @@ def permission_management(request):
             'success': False,
             'errors': permission_form.errors.get_json_data(),
         }, status=400)
+
     if (
         request.method == 'POST'
         and request.POST.get('action') == 'assign_permissions'
@@ -190,13 +234,15 @@ def permission_management(request):
         return redirect(
             f'{reverse("permission_management")}?role={selected_role.id}'
         )
+
     permission_form = PagePermissionForm()
     return render(
         request,
         'accounts/permission_management.html',
         {
             'roles': roles,
-            'permissions': permissions,
+            'modules_data': modules_data,
+            'all_permissions_count': all_permissions_count,
             'selected_role': selected_role,
             'selected_permissions': selected_permissions,
             'permission_form': permission_form,
@@ -492,10 +538,27 @@ SENSITIVE_FIELDS = {'password', 'secret_key'}
 @role_required('audit_log_view')
 def audit_log_view(request):
     logs = LogEntry.objects.select_related('actor', 'content_type').order_by('-timestamp')
-    action_filter = request.GET.get('action')
+    action_filter = request.GET.get('action', '').strip()
+    model_filter = request.GET.get('model', '').strip()
+    search_query = request.GET.get('q', '').strip()
+
     if action_filter:
         logs = logs.filter(action=action_filter)
-    paginator = Paginator(logs, 20)
+
+    if model_filter:
+        logs = logs.filter(content_type_id=model_filter)
+
+    if search_query:
+        logs = logs.filter(
+            Q(object_repr__icontains=search_query) |
+            Q(actor__email__icontains=search_query) |
+            Q(changes__icontains=search_query)
+        )
+
+    used_ct_ids = LogEntry.objects.values_list('content_type_id', flat=True).distinct()
+    available_models = ContentType.objects.filter(id__in=used_ct_ids).order_by('app_label', 'model')
+
+    paginator = Paginator(logs, 25)
     page_obj = paginator.get_page(request.GET.get('page'))
     for log in page_obj:
         raw = log.changes
@@ -550,9 +613,12 @@ def audit_log_view(request):
         'query_params': query_params.urlencode(),
         'action_choices': LogEntry.Action.choices,
         'selected_action': action_filter,
+        'selected_model': model_filter,
+        'search_query': search_query,
+        'available_models': available_models,
     })
 
 
 @login_required
 def my_profile(request):
-    return render(request, 'accounts/my_profile.html')
+    return render(request, 'accounts/my_profile.html')

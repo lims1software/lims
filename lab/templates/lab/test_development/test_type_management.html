@@ -6,11 +6,13 @@
 
 <div class="mb-6 flex items-center justify-between">
     <h1 class="text-2xl font-semibold text-brand-darkest">Test Types</h1>
+    {% if can_create_test_types %}
     <button type="button" onclick="openCreateTestTypeModal()"
         class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent">
         <img src="{% static 'icons/plus.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
         Add Test Type
     </button>
+    {% endif %}
 </div>
 
 {% if messages %}
@@ -62,10 +64,12 @@
     {% else %}
     <div class="px-5 py-10 text-center">
         <h3 class="text-sm font-semibold text-brand-darkest">No test types found.</h3>
+        {% if can_create_test_types %}
         <button type="button" onclick="openCreateTestTypeModal()"
             class="mt-4 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
             Add Test Type
         </button>
+        {% endif %}
     </div>
     {% endif %}
 </div>

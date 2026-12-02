@@ -9,9 +9,14 @@ def role_required(url_name):
                 return view_func(request, *args, **kwargs)
             if not request.user.role:
                 raise PermissionDenied
-            has_permission = request.user.role.page_permissions.filter(
-                url_name=url_name
-            ).exists()
+            if isinstance(url_name, (list, tuple, set)):
+                has_permission = request.user.role.page_permissions.filter(
+                    url_name__in=url_name
+                ).exists()
+            else:
+                has_permission = request.user.role.page_permissions.filter(
+                    url_name=url_name
+                ).exists()
             if not has_permission:
                 raise PermissionDenied
             return view_func(request, *args, **kwargs)

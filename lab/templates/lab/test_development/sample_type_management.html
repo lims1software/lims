@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Sample Types{% endblock %}
+{% block page_heading %}Sample Types{% endblock %}
+{% block content %}
+
+<div class="mb-6 flex items-center justify-between">
+    <div>
+        <h1 class="text-2xl font-semibold text-brand-darkest">Sample Types</h1>
+        <p class="text-sm text-brand-mid mt-0.5">Manage types used for TRF samples and components (e.g. Fabric, Yarn, Garment)</p>
+    </div>
+    {% if can_create_sample_types or can_view_test_development %}
+    <button type="button" onclick="openCreateSampleTypeModal()"
+        class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent">
+        <img src="{% static 'icons/plus.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
+        Add Sample Type
+    </button>
+    {% endif %}
+</div>
+
+{% if messages %}
+{% for m in messages %}
+<div class="mb-4 rounded-xl border border-brand-light bg-white px-4 py-3 text-sm font-medium text-brand-darkest shadow-sm">{{ m }}</div>
+{% endfor %}
+{% endif %}
+
+<!-- Search -->
+<div class="mb-4">
+    <input type="text" id="sampleTypeSearch" placeholder="Search sample types..."
+        class="w-full rounded-xl border border-brand-light bg-white px-4 py-2.5 text-sm text-brand-darkest placeholder:text-brand-mid/50 focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
+</div>
+
+<!-- List -->
+<div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+    <div class="border-b border-brand-light bg-brand-soft px-5 py-3.5">
+        <h2 class="text-sm font-semibold text-brand-mid">Sample Type List</h2>
+    </div>
+    {% if sample_types %}
+    <div class="divide-y divide-brand-light/70">
+        {% for st in sample_types %}
+        <div class="sample-type-row flex items-center justify-between px-5 py-4 hover:bg-brand-white transition"
+            data-search="{{ st.name|lower }} {{ st.description|lower }}">
+            <div>
+                <span class="text-sm font-semibold text-brand-darkest block">{{ st.name }}</span>
+                {% if st.description %}
+                <span class="text-xs text-brand-mid mt-0.5 block">{{ st.description }}</span>
+                {% endif %}
+            </div>
+            <div class="flex items-center gap-1">
+                {% if can_edit_sample_types or can_view_test_development %}
+                <button type="button" onclick="openEditSampleTypeModal('{{ st.id }}', '{{ st.name|escapejs }}', '{{ st.description|escapejs }}')"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white transition hover:border-brand-accent hover:bg-brand-accent/10"
+                    title="Edit">
+                    <img src="{% static 'icons/pencil.svg' %}" class="h-4 w-4 opacity-70" alt="Edit">
+                </button>
+                {% endif %}
+                {% if can_delete_sample_types or can_view_test_development %}
+                <form method="post" action="{% url 'sample_type_delete' st.id %}" class="inline"
+                    onsubmit="event.preventDefault(); openDeleteModal(this);">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-white transition hover:bg-red-50"
+                        title="Delete">
+                        <img src="{% static 'icons/trash-2.svg' %}" class="h-4 w-4 opacity-70" alt="Delete">
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="px-5 py-10 text-center">
+        <h3 class="text-sm font-semibold text-brand-darkest">No sample types found.</h3>
+        <p class="text-xs text-brand-mid mt-1">Create standard sample types like Fabric, Yarn, Garment, Chemical, etc.</p>
+        <button type="button" onclick="openCreateSampleTypeModal()"
+            class="mt-4 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
+            Add Sample Type
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Create Modal -->
+<div id="createSampleTypeModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">Add Sample Type</h2>
+            <button type="button" onclick="closeCreateSampleTypeModal()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+        <form id="createSampleTypeForm" method="post" action="{% url 'sample_type_create' %}" class="space-y-4 p-6">
+            {% csrf_token %}
+            <div>
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">Sample Type Name <span class="text-red-500">*</span></label>
+                {{ form.name }}
+                <p data-form-error="create-name" class="mt-1 hidden text-xs text-red-600"></p>
+            </div>
+            <div>
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">Description / Notes</label>
+                {{ form.description }}
+                <p data-form-error="create-desc" class="mt-1 hidden text-xs text-red-600"></p>
+            </div>
+            <div id="createSampleTypeGeneralError"
+                class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"></div>
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
+                <button type="button" onclick="closeCreateSampleTypeModal()"
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid transition hover:bg-brand-pale">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editSampleTypeModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">Edit Sample Type</h2>
+            <button type="button" onclick="closeEditSampleTypeModal()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+        <form id="editSampleTypeForm" method="post" class="space-y-4 p-6">
+            {% csrf_token %}
+            <div>
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">Sample Type Name <span class="text-red-500">*</span></label>
+                <input id="editSampleTypeName" type="text" name="name" required
+                    class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/30 transition">
+                <p data-form-error="edit-name" class="mt-1 hidden text-xs text-red-600"></p>
+            </div>
+            <div>
+                <label class="mb-1 block text-sm font-medium text-brand-darkest">Description / Notes</label>
+                <textarea id="editSampleTypeDescription" name="description" rows="3"
+                    class="w-full rounded-xl border border-brand-light bg-brand-white px-3.5 py-2.5 text-sm text-brand-darkest focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/30 transition"></textarea>
+                <p data-form-error="edit-desc" class="mt-1 hidden text-xs text-red-600"></p>
+            </div>
+            <div id="editSampleTypeGeneralError"
+                class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"></div>
+            <div class="flex justify-end gap-3 border-t border-brand-light pt-4">
+                <button type="button" onclick="closeEditSampleTypeModal()"
+                    class="rounded-xl border border-brand-light px-4 py-2.5 text-sm font-medium text-brand-mid transition hover:bg-brand-pale">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="rounded-xl bg-brand-mid px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openCreateSampleTypeModal() {
+        clearErrors("createSampleTypeGeneralError", ["create-name", "create-desc"]);
+        document.getElementById("createSampleTypeForm").reset();
+        toggleModal("createSampleTypeModal", true);
+    }
+    function closeCreateSampleTypeModal() { toggleModal("createSampleTypeModal", false); }
+
+    function openEditSampleTypeModal(id, name, desc) {
+        clearErrors("editSampleTypeGeneralError", ["edit-name", "edit-desc"]);
+        document.getElementById("editSampleTypeName").value = name;
+        document.getElementById("editSampleTypeDescription").value = desc || '';
+        document.getElementById("editSampleTypeForm").action = `/lab/sample-types/edit/${id}/`;
+        toggleModal("editSampleTypeModal", true);
+    }
+    function closeEditSampleTypeModal() { toggleModal("editSampleTypeModal", false); }
+
+    function toggleModal(id, show) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.toggle("hidden", !show);
+        modal.classList.toggle("flex", show);
+        document.body.classList.toggle("overflow-hidden", show);
+    }
+
+    function clearErrors(generalId, fieldKeys) {
+        fieldKeys.forEach(key => {
+            const el = document.querySelector(`[data-form-error="${key}"]`);
+            if (el) { el.textContent = ""; el.classList.add("hidden"); }
+        });
+        const general = document.getElementById(generalId);
+        if (general) { general.textContent = ""; general.classList.add("hidden"); }
+    }
+
+    ["createSampleTypeModal", "editSampleTypeModal"].forEach(id => {
+        const modal = document.getElementById(id);
+        if (modal) modal.addEventListener("click", e => { if (e.target === modal) toggleModal(id, false); });
+    });
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+            toggleModal("createSampleTypeModal", false);
+            toggleModal("editSampleTypeModal", false);
+        }
+    });
+
+    document.getElementById("createSampleTypeForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        submitSampleTypeForm(this, "createSampleTypeGeneralError", "create-name", closeCreateSampleTypeModal);
+    });
+    document.getElementById("editSampleTypeForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        submitSampleTypeForm(this, "editSampleTypeGeneralError", "edit-name", closeEditSampleTypeModal);
+    });
+
+    function submitSampleTypeForm(form, generalErrorId, fieldKey, onSuccessClose) {
+        clearErrors(generalErrorId, [fieldKey]);
+        fetch(form.getAttribute("action"), {
+            method: "POST",
+            body: new FormData(form),
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        })
+            .then(res => res.json().then(data => ({ ok: res.ok, data })))
+            .then(({ ok, data }) => {
+                if (!ok || !data.success) {
+                    const errors = data.errors || {};
+                    const generalEl = document.getElementById(generalErrorId);
+                    if (errors.name) {
+                        const el = document.querySelector(`[data-form-error="${fieldKey}"]`);
+                        if (el) {
+                            el.textContent = errors.name.map(e => e.message).join(" ");
+                            el.classList.remove("hidden");
+                        }
+                    } else if (generalEl) {
+                        generalEl.textContent = data.message || "Something went wrong.";
+                        generalEl.classList.remove("hidden");
+                    }
+                    return;
+                }
+                onSuccessClose();
+                window.location.reload();
+            })
+            .catch(() => {
+                const generalEl = document.getElementById(generalErrorId);
+                if (generalEl) {
+                    generalEl.textContent = "Something went wrong. Please try again.";
+                    generalEl.classList.remove("hidden");
+                }
+            });
+    }
+
+    const sampleTypeSearch = document.getElementById("sampleTypeSearch");
+    if (sampleTypeSearch) {
+        sampleTypeSearch.addEventListener("input", function () {
+            const query = this.value.toLowerCase().trim();
+            document.querySelectorAll(".sample-type-row").forEach(row => {
+                row.classList.toggle("hidden", !(row.dataset.search || "").includes(query));
+            });
+        });
+    }
+</script>
+
+{% endblock %}

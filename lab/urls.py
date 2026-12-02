@@ -24,13 +24,66 @@ from .views import (
     test_type_create, 
     test_type_edit,
     test_type_delete,
+    sample_type_management,
+    sample_type_create,
+    sample_type_edit,
+    sample_type_delete,
     test_management, 
     test_create, 
     test_edit, 
     test_data, 
     test_delete,
-
-    
+)
+from .views.test_parameter_views import (
+    test_parameter_list,
+    test_parameter_create,
+    test_parameter_edit,
+    test_parameter_delete,
+    test_parameters_json,
+    testing_unit_create,
+)
+from .views.trf_views import (
+    trf_list,
+    trf_create,
+    trf_update,
+    trf_detail,
+    trf_delete,
+    sample_create,
+    sample_delete,
+    sample_add_tests,
+    sample_test_delete,
+    trf_mark_received,
+    trf_mark_reviewed,
+    trf_mark_completed,
+    get_customer_contacts,
+)
+from .views.job_card_views import (
+    job_card_list,
+    job_card_detail,
+    job_card_item_update_status,
+    job_card_revise,
+    job_card_item_get_data,
+    job_card_item_save_results,
+    job_card_reopen,
+    job_card_complete,
+)
+from .views.quotation_views import (
+    quotation_list,
+    quotation_create,
+    quotation_detail,
+    quotation_update,
+    quotation_convert_to_trf,
+    quotation_delete,
+    quotation_status_update,
+    quotation_revise_scope,
+)
+from .views.invoice_views import (
+    invoice_list,
+    invoice_create,
+    invoice_receipt_add,
+    invoice_detail,
+    invoice_delete,
+    invoice_get_customer_trfs,
 )
 
 urlpatterns = [
@@ -51,6 +104,7 @@ urlpatterns = [
     path('customer-contacts/create/', customer_contact_create, name='customer_contact_create'),
     path('customer-contacts/<int:pk>/edit/', customer_contact_edit, name='customer_contact_edit'),
     path('customer-contacts/<int:pk>/delete/', customer_contact_delete, name='customer_contact_delete'),
+    path('customer-contacts/by-customer/<int:customer_id>/', get_customer_contacts, name='get_customer_contacts'),
     path('parent-companies/', parent_company_management, name='parent_company_management'),
     path('parent-companies/create/', parent_company_create, name='parent_company_create'),
     path('parent-companies/<int:pk>/edit/', parent_company_edit, name='parent_company_edit'),
@@ -59,9 +113,63 @@ urlpatterns = [
     path('test-types/create/', test_type_create, name='test_type_create'),
     path('test-types/edit/<int:test_type_id>/', test_type_edit, name='test_type_edit'),
     path('test-types/delete/<int:test_type_id>/', test_type_delete, name='test_type_delete'),
+    path('sample-types/', sample_type_management, name='sample_type_management'),
+    path('sample-types/create/', sample_type_create, name='sample_type_create'),
+    path('sample-types/edit/<int:sample_type_id>/', sample_type_edit, name='sample_type_edit'),
+    path('sample-types/delete/<int:sample_type_id>/', sample_type_delete, name='sample_type_delete'),
     path('tests/', test_management, name='test_management'),
     path('tests/create/', test_create, name='test_create'),
     path('tests/<int:pk>/edit/', test_edit, name='test_edit'),
     path('tests/<int:pk>/data/', test_data, name='test_data'),
     path('tests/<int:pk>/delete/', test_delete, name='test_delete'),
+
+    # Test Development: Parameter Register
+    path('test-development/parameters/', test_parameter_list, name='test_parameter_list'),
+    path('test-development/parameters/create/', test_parameter_create, name='test_parameter_create'),
+    path('test-development/parameters/<int:pk>/edit/', test_parameter_edit, name='test_parameter_edit'),
+    path('test-development/parameters/<int:pk>/delete/', test_parameter_delete, name='test_parameter_delete'),
+    path('test-development/parameters/json/', test_parameters_json, name='test_parameters_json'),
+    path('test-development/units/create/', testing_unit_create, name='testing_unit_create'),
+
+    # Jobs: Quotations
+    path('quotations/', quotation_list, name='quotation_list'),
+    path('quotations/create/', quotation_create, name='quotation_create'),
+    path('quotations/<int:pk>/', quotation_detail, name='quotation_detail'),
+    path('quotations/<int:pk>/update/', quotation_update, name='quotation_update'),
+    path('quotations/<int:pk>/status/', quotation_status_update, name='quotation_status_update'),
+    path('quotations/<int:pk>/convert-to-trf/', quotation_convert_to_trf, name='quotation_convert_to_trf'),
+    path('quotations/<int:pk>/revise-scope/', quotation_revise_scope, name='quotation_revise_scope'),
+    path('quotations/<int:pk>/delete/', quotation_delete, name='quotation_delete'),
+
+    # Jobs: TRFs
+    path('trfs/', trf_list, name='trf_list'),
+    path('trfs/create/', trf_create, name='trf_create'),
+    path('trfs/<int:pk>/', trf_detail, name='trf_detail'),
+    path('trfs/<int:pk>/update/', trf_update, name='trf_update'),
+    path('trfs/<int:pk>/delete/', trf_delete, name='trf_delete'),
+    path('trfs/<int:pk>/mark-received/', trf_mark_received, name='trf_mark_received'),
+    path('trfs/<int:pk>/mark-reviewed/', trf_mark_reviewed, name='trf_mark_reviewed'),
+    path('trfs/<int:pk>/mark-completed/', trf_mark_completed, name='trf_mark_completed'),
+    path('trfs/<int:trf_id>/samples/create/', sample_create, name='sample_create'),
+    path('samples/<int:pk>/delete/', sample_delete, name='sample_delete'),
+    path('samples/<int:sample_id>/add-tests/', sample_add_tests, name='sample_add_tests'),
+    path('sample-tests/<int:pk>/delete/', sample_test_delete, name='sample_test_delete'),
+
+    # Jobs: Job Cards
+    path('job-cards/', job_card_list, name='job_card_list'),
+    path('job-cards/<int:pk>/', job_card_detail, name='job_card_detail'),
+    path('job-cards/items/<int:pk>/update-status/', job_card_item_update_status, name='job_card_item_update_status'),
+    path('job-cards/items/<int:pk>/data/', job_card_item_get_data, name='job_card_item_get_data'),
+    path('job-cards/items/<int:pk>/save-results/', job_card_item_save_results, name='job_card_item_save_results'),
+    path('job-cards/<int:pk>/revise/', job_card_revise, name='job_card_revise'),
+    path('job-cards/<int:pk>/reopen/', job_card_reopen, name='job_card_reopen'),
+    path('job-cards/<int:pk>/complete/', job_card_complete, name='job_card_complete'),
+
+    # Jobs: Invoices
+    path('invoices/', invoice_list, name='invoice_list'),
+    path('invoices/create/', invoice_create, name='invoice_create'),
+    path('invoices/receipt/add/', invoice_receipt_add, name='invoice_receipt_add'),
+    path('invoices/<int:pk>/', invoice_detail, name='invoice_detail'),
+    path('invoices/<int:pk>/delete/', invoice_delete, name='invoice_delete'),
+    path('invoices/customer-trfs/', invoice_get_customer_trfs, name='invoice_get_customer_trfs'),
 ]

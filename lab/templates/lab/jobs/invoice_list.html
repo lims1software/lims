@@ -1,0 +1,446 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Invoices - Lab Billing{% endblock %}
+{% block page_heading %}Invoices{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header & Breadcrumbs -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-sm text-brand-mid mb-1">
+                <a href="{% url 'dashboard' %}" class="hover:text-brand-darkest">Dashboard</a>
+                <span>/</span>
+                <span class="text-brand-darkest font-semibold">Invoices</span>
+            </div>
+            <h1 class="text-2xl font-semibold text-brand-darkest">Invoices</h1>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="rounded-xl border border-brand-light bg-white px-4 py-3 text-sm font-medium text-brand-darkest shadow-sm flex items-center justify-between">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" class="text-brand-mid hover:text-brand-darkest">
+                <img src="{% static 'icons/x.svg' %}" class="h-4 w-4 opacity-60" alt="Close">
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Grid: Left Table (8 cols), Right Forms (4 cols) -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+        <!-- ================= LEFT: INVOICE TABLE (8 cols) ================= -->
+        <div class="lg:col-span-8 space-y-4">
+            <div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+
+                <!-- Table Card Header & Filters -->
+                <div class="border-b border-brand-light bg-brand-soft px-5 py-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <img src="{% static 'icons/file-text.svg' %}" class="h-4 w-4 opacity-70" alt="">
+                            <h2 class="text-sm font-semibold text-brand-darkest uppercase tracking-wider">Invoice List</h2>
+                            <span class="rounded-full bg-white border border-brand-light px-2.5 py-0.5 text-xs font-medium text-brand-mid">
+                                {{ page_obj.paginator.count }}
+                            </span>
+                        </div>
+
+                        <!-- Per page & Search Form -->
+                        <form method="get" class="flex flex-wrap items-center gap-3">
+                            <div class="flex items-center gap-1.5 text-xs text-brand-mid">
+                                <span>Show</span>
+                                <select name="entries" onchange="this.form.submit()"
+                                    class="rounded-lg border border-brand-light bg-white px-2 py-1 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                                    <option value="10" {% if entries == 10 %}selected{% endif %}>10</option>
+                                    <option value="25" {% if entries == 25 %}selected{% endif %}>25</option>
+                                    <option value="50" {% if entries == 50 %}selected{% endif %}>50</option>
+                                    <option value="100" {% if entries == 100 %}selected{% endif %}>100</option>
+                                </select>
+                            </div>
+
+                            <div class="relative">
+                                <img src="{% static 'icons/search.svg' %}" class="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 opacity-50" alt="">
+                                <input type="text" name="search" value="{{ search_query }}" placeholder="Search invoices..."
+                                    class="w-48 sm:w-60 rounded-xl border border-brand-light bg-white py-1.5 pl-8 pr-3 text-xs text-brand-darkest placeholder:text-brand-mid/50 focus:border-brand-accent focus:outline-none">
+                            </div>
+
+                            {% if status_filter %}
+                            <input type="hidden" name="status" value="{{ status_filter }}">
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Table Content -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="border-b border-brand-light bg-brand-soft/70 text-brand-mid font-semibold text-xs">
+                            <tr>
+                                <th class="px-4 py-3">Invoice #</th>
+                                <th class="px-4 py-3">Customer</th>
+                                <th class="px-4 py-3 text-center">Status</th>
+                                <th class="px-4 py-3 text-right">Invoice (PKR)</th>
+                                <th class="px-4 py-3 text-center w-24">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-brand-light/70 text-xs">
+                            {% for inv in page_obj %}
+                            <tr class="hover:bg-brand-soft/70 transition">
+                                <!-- Invoice No -->
+                                <td class="px-4 py-3 font-semibold">
+                                    <a href="{% url 'invoice_detail' inv.id %}" class="text-brand-accent hover:underline font-mono">
+                                        {{ inv.invoice_no }}
+                                    </a>
+                                </td>
+
+                                <!-- Customer -->
+                                <td class="px-4 py-3 font-medium text-brand-darkest">
+                                    {{ inv.customer.customer_name }}
+                                </td>
+
+                                <!-- Status -->
+                                <td class="px-4 py-3 text-center">
+                                    {% if inv.status == 'paid' %}
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Paid
+                                    </span>
+                                    {% elif inv.status == 'partially_paid' %}
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-semibold text-blue-700 border border-blue-200">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>Partially Paid
+                                    </span>
+                                    {% else %}
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-[10px] font-semibold text-brand-mid border border-brand-light">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-brand-mid"></span>Unpaid
+                                    </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Total Invoice Amount -->
+                                <td class="px-4 py-3 text-right font-mono font-bold text-brand-darkest">
+                                    {{ inv.total_amount|floatformat:0 }}
+                                </td>
+
+                                <!-- Summary / View Action -->
+                                <td class="px-4 py-3 text-center">
+                                    <div class="inline-flex items-center justify-center gap-1.5">
+                                        <a href="{% url 'invoice_detail' inv.id %}"
+                                            class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-brand-light bg-brand-white text-brand-darkest hover:border-brand-accent hover:bg-brand-soft transition"
+                                            title="View / Print Summary">
+                                            <img src="{% static 'icons/eye.svg' %}" class="h-3.5 w-3.5 opacity-70" alt="View">
+                                        </a>
+
+                                        {% if can_edit_invoices %}
+                                        <form method="post" action="{% url 'invoice_delete' inv.id %}" class="inline"
+                                            onsubmit="return confirm('Delete invoice {{ inv.invoice_no }}? Linked TRFs will be detached.');">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-white text-red-600 hover:bg-red-50 transition"
+                                                title="Delete Invoice">
+                                                <img src="{% static 'icons/trash-2.svg' %}" class="h-3.5 w-3.5 opacity-70" alt="Delete">
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="px-5 py-10 text-center text-brand-mid">
+                                    No invoices generated yet. Use "Generate Invoice" on the right to create one.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <div class="border-t border-brand-light bg-brand-soft/40 px-5 py-3 flex items-center justify-between text-xs">
+                    <span class="text-brand-mid">
+                        Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} entries
+                    </span>
+                    <div class="flex items-center gap-1">
+                        {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}&entries={{ entries }}"
+                            class="rounded-lg border border-brand-light bg-white px-2.5 py-1 text-brand-darkest hover:bg-brand-soft">Previous</a>
+                        {% endif %}
+
+                        <span class="rounded-lg bg-brand-mid px-2.5 py-1 text-white font-semibold">
+                            {{ page_obj.number }}
+                        </span>
+
+                        {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}&entries={{ entries }}"
+                            class="rounded-lg border border-brand-light bg-white px-2.5 py-1 text-brand-darkest hover:bg-brand-soft">Next</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- ================= RIGHT: FORMS (4 cols) ================= -->
+        <div class="lg:col-span-4 space-y-6">
+
+            <!-- ================= CARD 1: GENERATE INVOICE ================= -->
+            {% if can_create_invoices %}
+            <div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+                <div class="border-b border-brand-light bg-brand-soft px-5 py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-brand-darkest text-white text-xs font-bold">+</span>
+                        <h2 class="text-sm font-semibold text-brand-darkest uppercase tracking-wider">Generate Invoice</h2>
+                    </div>
+                    <button type="button" onclick="resetGenerateInvoiceForm()" class="text-brand-mid hover:text-brand-darkest p-1" title="Reset Form">
+                        <img src="{% static 'icons/rotate-ccw.svg' %}" class="h-3.5 w-3.5 opacity-70" alt="Reset">
+                    </button>
+                </div>
+
+                <form method="post" action="{% url 'invoice_create' %}" class="p-5 space-y-4 text-xs" id="generateInvoiceForm">
+                    {% csrf_token %}
+
+                    <!-- Customer Dropdown -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block font-semibold text-brand-darkest">Customer *</label>
+                            <button type="button" onclick="loadCustomerTRFs()" class="text-[11px] text-brand-accent hover:underline flex items-center gap-1">
+                                <img src="{% static 'icons/rotate-ccw.svg' %}" class="h-2.5 w-2.5 opacity-70" alt=""> Refresh
+                            </button>
+                        </div>
+                        <select name="customer" id="invoiceCustomerSelect" required onchange="loadCustomerTRFs()"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="">-- Select Customer --</option>
+                            {% for c in customers %}
+                            <option value="{{ c.id }}">{{ c.customer_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Select only Received TRFs container -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block font-semibold text-brand-darkest">Select only Received TRF *</label>
+                            <label id="selectAllTrfLabel" class="hidden items-center gap-1 text-[11px] text-brand-accent cursor-pointer">
+                                <input type="checkbox" id="selectAllTrfCheckbox" onchange="toggleSelectAllTrfs(this)" class="rounded border-brand-light text-brand-darkest focus:ring-0">
+                                <span>Select All</span>
+                            </label>
+                        </div>
+
+                        <!-- Dynamic TRF List Box -->
+                        <div id="trfListBox" class="max-h-52 overflow-y-auto rounded-xl border border-brand-light bg-brand-soft/40 p-2.5 space-y-1.5">
+                            <p class="text-center text-brand-mid py-4 text-[11px]" id="trfListPlaceholder">
+                                Select a customer to view available TRFs.
+                            </p>
+                        </div>
+
+                        <!-- Live Total Bar -->
+                        <div id="liveTotalBar" class="hidden mt-2 rounded-lg bg-brand-soft border border-brand-light px-3 py-1.5 flex items-center justify-between font-mono text-xs">
+                            <span class="text-brand-mid font-sans text-[11px]">Selected: <strong id="selectedTrfCount" class="text-brand-darkest">0</strong></span>
+                            <span class="font-bold text-brand-darkest">PKR <span id="selectedTrfTotal">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Remarks -->
+                    <div>
+                        <label class="mb-1 block font-semibold text-brand-darkest">Remarks</label>
+                        <input type="text" name="remarks"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit" id="saveInvoiceBtn"
+                            class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-brand-mid-dark transition focus:outline-none focus:ring-2 focus:ring-brand-accent">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                            </svg>
+                            Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- ================= CARD 2: ADD RECEIPT ================= -->
+            {% if can_attach_receipt_invoices %}
+            <div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+                <div class="border-b border-brand-light bg-brand-soft px-5 py-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-brand-darkest text-white text-xs font-bold">+</span>
+                        <h2 class="text-sm font-semibold text-brand-darkest uppercase tracking-wider">Add Receipt</h2>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'invoice_receipt_add' %}" enctype="multipart/form-data" class="p-5 space-y-4 text-xs">
+                    {% csrf_token %}
+
+                    <!-- Invoice Dropdown -->
+                    <div>
+                        <label class="mb-1 block font-semibold text-brand-darkest">Invoice *</label>
+                        <select name="invoice_id" id="receiptInvoiceSelect" required onchange="onReceiptInvoiceChange(this)"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            <option value="">-- Select Invoice --</option>
+                            {% for inv in unpaid_invoices %}
+                            <option value="{{ inv.id }}" data-balance="{{ inv.balance_due }}" data-total="{{ inv.total_amount }}">
+                                {{ inv.invoice_no }} &bull; {{ inv.customer.customer_name }} (Due: PKR {{ inv.balance_due|floatformat:0 }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Upload Receipt File -->
+                    <div>
+                        <label class="mb-1 block font-semibold text-brand-darkest">Upload Receipt *</label>
+                        <input type="file" name="receipt_file" required accept=".pdf,.jpg,.jpeg,.png"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3 py-1.5 text-xs text-brand-darkest file:mr-2 file:rounded-lg file:border-0 file:bg-brand-soft file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-brand-darkest hover:file:bg-brand-pale focus:outline-none cursor-pointer">
+                    </div>
+
+                    <!-- Receipt Amount -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block font-semibold text-brand-darkest">Receipt Amount *</label>
+                            <span id="invoiceDueHint" class="text-[11px] text-brand-mid font-mono"></span>
+                        </div>
+                        <input type="number" step="0.01" min="1" name="amount" id="receiptAmountInput" required
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3 py-2 text-xs text-brand-darkest font-mono font-medium focus:border-brand-accent focus:outline-none">
+                    </div>
+
+                    <!-- Remarks -->
+                    <div>
+                        <label class="mb-1 block font-semibold text-brand-darkest">Remarks</label>
+                        <input type="text" name="remarks"
+                            class="w-full rounded-xl border border-brand-light bg-brand-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="pt-2 flex justify-end">
+                        <button type="submit"
+                            class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-brand-mid-dark transition focus:outline-none focus:ring-2 focus:ring-brand-accent">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            Upload
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function loadCustomerTRFs() {
+        const customerSelect = document.getElementById("invoiceCustomerSelect");
+        const listBox = document.getElementById("trfListBox");
+        const selectAllLabel = document.getElementById("selectAllTrfLabel");
+        const selectAllCheckbox = document.getElementById("selectAllTrfCheckbox");
+        const liveBar = document.getElementById("liveTotalBar");
+
+        if (!customerSelect || !listBox) return;
+        const customerId = customerSelect.value;
+
+        if (!customerId) {
+            listBox.innerHTML = '<p class="text-center text-brand-mid py-4 text-[11px]">Select a customer above to view available TRFs.</p>';
+            if (selectAllLabel) selectAllLabel.classList.add("hidden");
+            if (liveBar) liveBar.classList.add("hidden");
+            return;
+        }
+
+        listBox.innerHTML = '<p class="text-center text-brand-mid py-4 text-[11px]">Loading available TRFs...</p>';
+
+        fetch(`{% url 'invoice_get_customer_trfs' %}?customer_id=${customerId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (!data.trfs || data.trfs.length === 0) {
+                    listBox.innerHTML = '<p class="text-center text-brand-mid py-4 text-[11px]">No unbilled received TRFs found for this customer.</p>';
+                    if (selectAllLabel) selectAllLabel.classList.add("hidden");
+                    if (liveBar) liveBar.classList.add("hidden");
+                    return;
+                }
+
+                let html = '';
+                data.trfs.forEach(t => {
+                    html += `
+                        <label class="flex items-center justify-between p-2 rounded-lg bg-white border border-brand-light/80 hover:border-brand-accent/60 cursor-pointer transition">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" name="trf_ids[]" value="${t.id}" data-amount="${t.grand_total}"
+                                    onchange="calculateSelectedTRFTotals()"
+                                    class="trf-checkbox rounded border-brand-light text-brand-darkest focus:ring-0">
+                                <span class="font-mono font-semibold text-brand-darkest text-xs">${t.trf_id}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-mono font-bold text-brand-darkest text-xs">PKR ${Number(t.grand_total).toLocaleString()}</span>
+                                <span class="block text-[10px] text-brand-mid">${t.status} &bull; ${t.receiving_date}</span>
+                            </div>
+                        </label>
+                    `;
+                });
+
+                listBox.innerHTML = html;
+                if (selectAllLabel) selectAllLabel.classList.remove("hidden");
+                if (selectAllCheckbox) selectAllCheckbox.checked = false;
+                if (liveBar) liveBar.classList.remove("hidden");
+                calculateSelectedTRFTotals();
+            })
+            .catch(err => {
+                listBox.innerHTML = '<p class="text-center text-red-500 py-3 text-[11px]">Error loading TRFs.</p>';
+            });
+    }
+
+    function toggleSelectAllTrfs(master) {
+        const checkboxes = document.querySelectorAll('.trf-checkbox');
+        checkboxes.forEach(cb => {
+            cb.checked = master.checked;
+        });
+        calculateSelectedTRFTotals();
+    }
+
+    function calculateSelectedTRFTotals() {
+        const checkboxes = document.querySelectorAll('.trf-checkbox:checked');
+        let total = 0;
+        checkboxes.forEach(cb => {
+            total += parseFloat(cb.getAttribute('data-amount') || 0);
+        });
+
+        const countEl = document.getElementById("selectedTrfCount");
+        const totalEl = document.getElementById("selectedTrfTotal");
+        if (countEl) countEl.innerText = checkboxes.length;
+        if (totalEl) totalEl.innerText = Number(total).toLocaleString();
+    }
+
+    function resetGenerateInvoiceForm() {
+        const form = document.getElementById("generateInvoiceForm");
+        if (form) form.reset();
+        loadCustomerTRFs();
+    }
+
+    function onReceiptInvoiceChange(select) {
+        const selectedOpt = select.options[select.selectedIndex];
+        const dueHint = document.getElementById("invoiceDueHint");
+        const amountInput = document.getElementById("receiptAmountInput");
+
+        if (!selectedOpt || !selectedOpt.value) {
+            if (dueHint) dueHint.innerText = '';
+            return;
+        }
+
+        const balance = parseFloat(selectedOpt.getAttribute('data-balance') || 0);
+        if (dueHint) {
+            dueHint.innerText = `Balance Due: PKR ${balance.toLocaleString()}`;
+        }
+        if (amountInput && (!amountInput.value || amountInput.value == '0')) {
+            amountInput.value = balance;
+        }
+    }
+</script>
+{% endblock %}

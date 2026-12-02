@@ -29,9 +29,8 @@
         <table class="w-full text-sm">
             <thead>
                 <tr class="border-b border-brand-light bg-brand-soft text-left">
-                    <th class="px-5 py-3.5 font-semibold text-brand-mid">User</th>
-                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Lab</th>
-                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Designation</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Name</th>
+                    <th class="px-5 py-3.5 font-semibold text-brand-mid">Email</th>
                     <th class="px-5 py-3.5 font-semibold text-brand-mid">Role</th>
                     <th class="px-5 py-3.5 font-semibold text-brand-mid">Status</th>
                     <th class="px-5 py-3.5 text-right font-semibold text-brand-mid">Actions</th>
@@ -40,36 +39,16 @@
             <tbody id="usersTableBody">
                 {% for item in users_with_forms %}
                 <tr class="user-row border-b border-brand-light/70 hover:bg-brand-soft"
-                    data-search="{{ item.user.email|lower }}">
-                    <td class="px-5 py-3.5">
-                        <div class="flex items-center gap-3">
-                            {% if item.user.profile_image %}
-                            <img src="{{ item.user.profile_image.url }}" alt=""
-                                class="h-9 w-9 shrink-0 rounded-full object-cover">
-                           
-                            {% endif %}
-                            <div>
-                                <span class="block font-medium text-brand-darkest">{{ item.user.email }}</span>
-                                {% if item.user.first_name or item.user.last_name %}
-                                <span class="block text-xs text-brand-mid">{{ item.user.first_name }} {{ item.user.last_name }}</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </td>
-                   
-                    <td class="px-5 py-3.5 text-brand-darkest">
-                        {% if item.user.lab %}
-                        {{ item.user.lab.name }}
+                    data-search="{{ item.user.email|lower }} {{ item.user.first_name|lower }} {{ item.user.last_name|lower }}">
+                    <td class="px-5 py-3.5 font-medium text-brand-darkest">
+                        {% if item.user.first_name or item.user.last_name %}
+                        {{ item.user.first_name }} {{ item.user.last_name }}
                         {% else %}
                         <span class="text-brand-mid/50">—</span>
                         {% endif %}
                     </td>
                     <td class="px-5 py-3.5 text-brand-darkest">
-                        {% if item.user.designation %}
-                        {{ item.user.designation.name }}
-                        {% else %}
-                        <span class="text-brand-mid/50">—</span>
-                        {% endif %}
+                        {{ item.user.email }}
                     </td>
                     <td class="px-5 py-3.5">
                         {% if item.user.role %}
@@ -101,6 +80,11 @@
                     </td>
                     <td class="px-5 py-3.5">
                         <div class="flex items-center justify-end gap-2">
+                            <button type="button" onclick="openEditModal('viewUserModal-{{ item.user.id }}')"
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white hover:border-brand-accent hover:bg-brand-accent/10"
+                                title="View">
+                                <img src="{% static 'icons/eye.svg' %}" class="h-4 w-4 opacity-70" alt="View">
+                            </button>
                             {% if can_edit %}
                             <button type="button" onclick="openEditModal('editModal-{{ item.user.id }}')"
                                 class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white hover:border-brand-accent hover:bg-brand-accent/10"
@@ -501,7 +485,7 @@
         });
     }
 
-    document.querySelectorAll('[id^="editModal-"]').forEach(modal => {
+    document.querySelectorAll('[id^="editModal-"], [id^="viewUserModal-"]').forEach(modal => {
         modal.addEventListener("click", event => {
             if (event.target === modal) closeEditModal(modal.id);
         });
@@ -514,12 +498,41 @@
             closeUserModal();
         }
 
-        document.querySelectorAll('[id^="editModal-"]').forEach(modal => {
+        document.querySelectorAll('[id^="editModal-"], [id^="viewUserModal-"]').forEach(modal => {
             if (!modal.classList.contains("hidden")) {
                 closeEditModal(modal.id);
             }
         });
     });
 </script>
+
+{% for item in users_with_forms %}
+<div id="viewUserModal-{{ item.user.id }}"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">User Details</h2>
+            <button type="button" onclick="closeEditModal('viewUserModal-{{ item.user.id }}')"
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+        <div class="space-y-3 p-6 text-sm">
+            <div class="grid grid-cols-2 gap-4">
+                <div><span class="block text-xs text-brand-mid">Full Name</span><span class="font-medium text-brand-darkest">{{ item.user.first_name }} {{ item.user.last_name }}</span></div>
+                <div><span class="block text-xs text-brand-mid">Email</span><span class="font-medium text-brand-darkest">{{ item.user.email }}</span></div>
+                <div><span class="block text-xs text-brand-mid">Laboratory</span><span class="font-medium text-brand-darkest">{{ item.user.lab.name|default:"—" }}</span></div>
+                <div><span class="block text-xs text-brand-mid">Designation</span><span class="font-medium text-brand-darkest">{{ item.user.designation.name|default:"—" }}</span></div>
+                <div><span class="block text-xs text-brand-mid">Role</span><span class="font-medium text-brand-darkest">{{ item.user.role.name|default:"No role" }}</span></div>
+                <div><span class="block text-xs text-brand-mid">Status</span><span class="font-medium text-brand-darkest">{% if item.user.is_active %}Active{% else %}Inactive{% endif %}</span></div>
+            </div>
+        </div>
+        <div class="flex justify-end border-t border-brand-light px-6 py-3">
+            <button type="button" onclick="closeEditModal('viewUserModal-{{ item.user.id }}')"
+                class="rounded-xl border border-brand-light px-4 py-2 text-sm font-medium text-brand-mid hover:bg-brand-pale">Close</button>
+        </div>
+    </div>
+</div>
+{% endfor %}
 
 {% endblock %}

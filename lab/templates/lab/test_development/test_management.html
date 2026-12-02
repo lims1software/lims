@@ -47,28 +47,26 @@
     <table class="w-full text-left text-sm">
         <thead class="border-b border-brand-light bg-brand-soft text-brand-mid">
             <tr>
-                <th class="px-5 py-3">ID</th>
-                <th class="px-5 py-3">Test Type</th>
                 <th class="px-5 py-3">Test Title</th>
-                <th class="px-5 py-3">Description</th>
+                <th class="px-5 py-3">Test Type</th>
                 <th class="px-5 py-3">Numerical Notation</th>
-                <th class="px-5 py-3">Lab</th>
-                <th class="px-5 py-3">PKR</th>
+                <th class="px-5 py-3">Price (PKR)</th>
                 <th class="px-5 py-3 text-right">Action</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-brand-light/70">
             {% for t in page_obj %}
             <tr class="hover:bg-brand-white">
-                <td class="px-5 py-3">{{ t.id }}</td>
+                <td class="px-5 py-3 font-medium text-brand-darkest">{{ t.test_title }}</td>
                 <td class="px-5 py-3">{{ t.test_type.name }}</td>
-                <td class="px-5 py-3 font-medium">{{ t.test_title }}</td>
-                <td class="px-5 py-3">{{ t.description }}</td>
-                <td class="px-5 py-3">{{ t.numerical_notation }}</td>
-                <td class="px-5 py-3">{{ t.laboratory.name }}</td>
+                <td class="px-5 py-3">{{ t.numerical_notation|default:"—" }}</td>
                 <td class="px-5 py-3">{{ t.price_pkr }}</td>
                 <td class="px-5 py-3">
                     <div class="flex justify-end gap-1">
+                        <button type="button" onclick="openViewTestModal({{ t.id }})" title="View"
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white hover:border-brand-accent hover:bg-brand-accent/10">
+                            <img src="{% static 'icons/eye.svg' %}" class="h-4 w-4 opacity-70" alt="View">
+                        </button>
                         {% if can_edit_tests %}
                         <button type="button" onclick="openEditTestModal({{ t.id }})" title="Edit"
                             class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white hover:border-brand-accent hover:bg-brand-accent/10">
@@ -89,7 +87,7 @@
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="8" class="px-5 py-10 text-center text-sm font-semibold">No tests found.</td></tr>
+            <tr><td colspan="5" class="px-5 py-10 text-center text-sm font-semibold">No tests found.</td></tr>
             {% endfor %}
         </tbody>
     </table>
@@ -140,6 +138,57 @@
                 <div>
                     <label class="mb-1 block text-sm font-medium">Details</label>
                     {{ form.details }}
+                </div>
+
+                <!-- Test Parameters Section -->
+                <div>
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-base font-semibold text-brand-darkest">Test Parameters</h3>
+                        <div class="flex items-center gap-2">
+                            <select id="selectFromRegister" onchange="addParamFromRegister(this)"
+                                class="rounded-xl border border-brand-light bg-white px-3 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                                <option value="">Select from Parameter Register...</option>
+                                {% regroup master_parameters by category as params_by_category %}
+                                {% for group in params_by_category %}
+                                <optgroup label="{{ group.grouper }}">
+                                    {% for p in group.list %}
+                                    <option value="{{ p.parameter_name }}" data-unit="{{ p.common_unit }}" data-method="{{ p.example_test_method }}">
+                                        {{ p.parameter_name }}{% if p.common_unit %} ({{ p.common_unit }}){% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </optgroup>
+                                {% endfor %}
+                            </select>
+
+                            <button type="button" onclick="addTestParamRow()"
+                                class="inline-flex items-center gap-1 rounded-xl bg-brand-mid px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-mid-dark transition">
+                                + Add Row
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Datalist for autocomplete in row inputs -->
+                    <datalist id="masterParamsDatalist">
+                        {% for p in master_parameters %}
+                        <option value="{{ p.parameter_name }}" data-unit="{{ p.common_unit }}">{{ p.category }} - {{ p.common_unit }}</option>
+                        {% endfor %}
+                    </datalist>
+
+                    <div class="overflow-hidden rounded-xl border border-brand-light bg-white">
+                        <table class="w-full text-left text-xs" id="testParamsTable">
+                            <thead class="border-b border-brand-light bg-brand-soft text-brand-mid font-semibold">
+                                <tr>
+                                    <th class="px-3.5 py-2.5 w-5/12">Parameter Name *</th>
+                                    <th class="px-3.5 py-2.5 w-3/12">Unit</th>
+                                    <th class="px-3.5 py-2.5 w-3/12">Requirement / Limit</th>
+                                    <th class="px-3 py-2.5 w-12 text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="testParamsBody" class="divide-y divide-brand-light/60">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <div>
@@ -236,6 +285,140 @@
         });
     }
 
+    // Map of master parameter names to units for instant auto-complete
+    const masterParamUnits = {
+        {% for p in master_parameters %}
+        "{{ p.parameter_name|escapejs }}": "{{ p.common_unit|escapejs }}",
+        {% endfor %}
+    };
+
+    function addParamFromRegister(selectEl) {
+        const val = selectEl.value;
+        if (!val) return;
+        const selectedOpt = selectEl.options[selectEl.selectedIndex];
+        const unit = selectedOpt.getAttribute("data-unit") || "";
+        addTestParamRow(val, unit, "");
+        selectEl.value = ""; // Reset selector back to placeholder
+    }
+
+    const testingUnits = [{% for u in units %}"{{ u.name|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
+
+    function buildUnitOptionsHtml(selectedUnit) {
+        let html = `<option value="">-- Unit --</option>`;
+        const list = [...testingUnits];
+        if (selectedUnit && !list.includes(selectedUnit)) {
+            list.push(selectedUnit);
+        }
+        list.forEach(u => {
+            const sel = u === selectedUnit ? 'selected' : '';
+            html += `<option value="${escapeHtml(u)}" ${sel}>${escapeHtml(u)}</option>`;
+        });
+        html += `<option value="__add_new__">+ Add New Unit...</option>`;
+        return html;
+    }
+
+    function handleUnitSelectChange(sel) {
+        if (sel.value !== "__add_new__") return;
+        const name = prompt("Enter new unit name (e.g. N, %, g/m², mg/kg):");
+        if (!name || !name.trim()) {
+            sel.value = "";
+            return;
+        }
+        const csrfToken = document.querySelector('#testForm input[name="csrfmiddlewaretoken"]').value;
+        const fd = new FormData();
+        fd.append("name", name.trim());
+        fetch("{% url 'testing_unit_create' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": csrfToken },
+            body: fd
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (!d.success) {
+                alert(d.error || "Could not add unit.");
+                sel.value = "";
+                return;
+            }
+            if (!testingUnits.includes(d.name)) {
+                testingUnits.push(d.name);
+            }
+            document.querySelectorAll('select[name="param_unit[]"]').forEach(s => {
+                if (!Array.from(s.options).some(o => o.value === d.name)) {
+                    const addOpt = s.querySelector('option[value="__add_new__"]');
+                    s.insertBefore(new Option(d.name, d.name), addOpt);
+                }
+            });
+            sel.value = d.name;
+        })
+        .catch(() => {
+            alert("Failed to save new unit.");
+            sel.value = "";
+        });
+    }
+
+    function onParamNameChange(inputEl) {
+        const val = (inputEl.value || "").trim();
+        if (masterParamUnits[val]) {
+            const tr = inputEl.closest("tr");
+            const unitSelect = tr.querySelector('[name="param_unit[]"]');
+            if (unitSelect && !unitSelect.value) {
+                const u = masterParamUnits[val];
+                if (!Array.from(unitSelect.options).some(o => o.value === u)) {
+                    const addOpt = unitSelect.querySelector('option[value="__add_new__"]');
+                    unitSelect.insertBefore(new Option(u, u), addOpt);
+                }
+                unitSelect.value = u;
+            }
+        }
+    }
+
+    // ---------- Dynamic Test Parameters ----------
+    function addTestParamRow(name = '', unit = '', requirement = '') {
+        const tbody = document.getElementById("testParamsBody");
+        if (!tbody) return;
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-brand-soft/40 transition";
+        tr.innerHTML = `
+            <td class="p-2">
+                <input type="text" name="param_name[]" value="${escapeHtml(name)}" list="masterParamsDatalist" onchange="onParamNameChange(this)" placeholder="Parameter name" required
+                    class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+            </td>
+            <td class="p-2">
+                <select name="param_unit[]" onchange="handleUnitSelectChange(this)"
+                    class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none font-mono">
+                    ${buildUnitOptionsHtml(unit)}
+                </select>
+            </td>
+            <td class="p-2">
+                <input type="text" name="param_requirement[]" value="${escapeHtml(requirement)}" placeholder="Requirement / limit"
+                    class="w-full rounded-lg border border-brand-light bg-brand-white px-2.5 py-1.5 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+            </td>
+            <td class="p-2 text-center">
+                <button type="button" onclick="this.closest('tr').remove()"
+                    class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-xs font-bold"
+                    title="Remove attribute">
+                    ✕
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function resetTestParams() {
+        const tbody = document.getElementById("testParamsBody");
+        if (tbody) tbody.innerHTML = "";
+    }
+
+    function escapeHtml(text) {
+        if (!text) return "";
+        return String(text)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
     // ---------- Modal helpers ----------
     function toggleModal(id, show) {
         const modal = document.getElementById(id);
@@ -248,6 +431,7 @@
     function resetTestForm() {
         form.reset();
         operatorsChoices.removeActiveItems();
+        resetTestParams();
         document.getElementById("testGeneralError").classList.add("hidden");
         document.getElementById("currentAttachment").classList.add("hidden");
         pendingContent = "";
@@ -256,6 +440,7 @@
 
     function openCreateTestModal() {
         resetTestForm();
+        addTestParamRow();
         document.getElementById("testModalTitle").textContent = "Add Test";
         form.action = CREATE_URL;
         toggleModal("testModal", true);
@@ -277,6 +462,15 @@
                         return;
                     }
                     if (key === 'details') { pendingContent = data.details || ""; return; }
+                    if (key === 'parameters') {
+                        resetTestParams();
+                        if (Array.isArray(data.parameters) && data.parameters.length > 0) {
+                            data.parameters.forEach(p => addTestParamRow(p.name, p.unit, p.requirement));
+                        } else {
+                            addTestParamRow();
+                        }
+                        return;
+                    }
                     if (key === 'attachment_name') {
                         if (data.attachment_name) {
                             const p = document.getElementById("currentAttachment");
@@ -351,5 +545,89 @@
                 errBox.classList.remove("hidden");
             });
     });
+
+    function openViewTestModal(id) {
+        fetch(`/lab/tests/${id}/data/`)
+            .then(r => r.json())
+            .then(d => {
+                document.getElementById("vtTitle").textContent = d.test_title || "—";
+                document.getElementById("vtType").textContent = d.test_type_name || d.test_type || "—";
+                document.getElementById("vtNotation").textContent = d.numerical_notation || "—";
+                document.getElementById("vtVersion").textContent = d.version || "—";
+                document.getElementById("vtLab").textContent = d.laboratory_name || d.laboratory || "—";
+                document.getElementById("vtIso").textContent = d.iso_accredited ? "Yes" : "No";
+                document.getElementById("vtDesc").textContent = d.description || "—";
+                document.getElementById("vtPriceUsd").textContent = d.price_usd ? `$${d.price_usd}` : "—";
+                document.getElementById("vtPricePkr").textContent = d.price_pkr ? `PKR ${d.price_pkr}` : "—";
+                document.getElementById("vtTemp").textContent = d.temperature ? `${d.temperature} °C` : "—";
+                document.getElementById("vtHumidity").textContent = d.humidity ? `${d.humidity} %` : "—";
+                document.getElementById("vtTimes").textContent = `Handling: ${d.handling_time || 0}m | Test: ${d.test_time || 0}m | Lead: ${d.lead_time || 0}m`;
+                const tbody = document.getElementById("vtParamsBody");
+                tbody.innerHTML = "";
+                const params = d.parameters || [];
+                if (params.length) {
+                    params.forEach(p => {
+                        tbody.innerHTML += `<tr class="border-b border-brand-light/50"><td class="py-1.5 pr-3 font-medium">${p.name || ''}</td><td class="py-1.5 pr-3 font-mono text-xs">${p.unit || '—'}</td><td class="py-1.5 text-xs">${p.requirement || '—'}</td></tr>`;
+                    });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="3" class="py-2 text-center text-xs text-brand-mid">No parameters configured.</td></tr>`;
+                }
+                const m = document.getElementById("viewTestModal");
+                m.classList.remove("hidden");
+                m.classList.add("flex");
+                document.body.classList.add("overflow-hidden");
+            });
+    }
+
+    function closeViewTestModal() {
+        const m = document.getElementById("viewTestModal");
+        if (!m) return;
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+        document.body.classList.remove("overflow-hidden");
+    }
 </script>
+
+<!-- VIEW TEST MODAL -->
+<div id="viewTestModal" onclick="if(event.target===this) closeViewTestModal()"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-darkest/50 px-4 py-6 backdrop-blur-sm">
+    <div class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-brand-light bg-white shadow-2xl">
+        <div class="flex shrink-0 items-center justify-between border-b border-brand-light px-6 py-4">
+            <h2 class="text-lg font-semibold text-brand-darkest">Test Details</h2>
+            <button type="button" onclick="closeViewTestModal()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-brand-pale">
+                <img src="{% static 'icons/x.svg' %}" class="h-5 w-5 opacity-70" alt="Close">
+            </button>
+        </div>
+        <div class="flex-1 space-y-4 overflow-y-auto p-6 text-sm">
+            <div class="grid grid-cols-2 gap-4">
+                <div><span class="block text-xs text-brand-mid">Test Title</span><span id="vtTitle" class="font-medium text-brand-darkest"></span></div>
+                <div><span class="block text-xs text-brand-mid">Test Type</span><span id="vtType" class="font-medium text-brand-darkest"></span></div>
+                <div><span class="block text-xs text-brand-mid">Numerical Notation</span><span id="vtNotation" class="font-medium text-brand-darkest"></span></div>
+                <div><span class="block text-xs text-brand-mid">Version</span><span id="vtVersion" class="font-medium text-brand-darkest"></span></div>
+                <div><span class="block text-xs text-brand-mid">Laboratory</span><span id="vtLab" class="font-medium text-brand-darkest"></span></div>
+                <div><span class="block text-xs text-brand-mid">ISO Accredited</span><span id="vtIso" class="font-medium text-brand-darkest"></span></div>
+                <div><span class="block text-xs text-brand-mid">Price (USD)</span><span id="vtPriceUsd" class="font-medium text-brand-darkest"></span></div>
+                <div><span class="block text-xs text-brand-mid">Price (PKR)</span><span id="vtPricePkr" class="font-medium text-brand-darkest"></span></div>
+                <div><span class="block text-xs text-brand-mid">Temperature</span><span id="vtTemp" class="font-medium text-brand-darkest"></span></div>
+                <div><span class="block text-xs text-brand-mid">Humidity</span><span id="vtHumidity" class="font-medium text-brand-darkest"></span></div>
+                <div class="col-span-2"><span class="block text-xs text-brand-mid">Description</span><span id="vtDesc" class="font-medium text-brand-darkest"></span></div>
+                <div class="col-span-2"><span class="block text-xs text-brand-mid">Times</span><span id="vtTimes" class="font-medium text-brand-darkest"></span></div>
+            </div>
+            <div class="border-t border-brand-light pt-3">
+                <h3 class="mb-2 text-xs font-semibold uppercase text-brand-mid">Test Parameters</h3>
+                <table class="w-full text-left text-xs">
+                    <thead class="border-b border-brand-light text-brand-mid">
+                        <tr><th class="py-1.5 pr-3">Parameter</th><th class="py-1.5 pr-3">Unit</th><th class="py-1.5">Requirement</th></tr>
+                    </thead>
+                    <tbody id="vtParamsBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="flex justify-end border-t border-brand-light px-6 py-3">
+            <button type="button" onclick="closeViewTestModal()"
+                class="rounded-xl border border-brand-light px-4 py-2 text-sm font-medium text-brand-mid hover:bg-brand-pale">Close</button>
+        </div>
+    </div>
+</div>
 {% endblock %}
