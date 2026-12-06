@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ sample.sample_id }} - {{ test.test_title }}{% endblock %}
+{% block page_heading %}Sample Test Show{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Top Breadcrumb & Action Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-4 no-print">
+        <div>
+            <div class="flex items-center gap-2 text-xs text-brand-mid mb-1">
+                <a href="{% url 'dashboard' %}" class="hover:text-brand-darkest">Dashboard</a>
+                <span>/</span>
+                <a href="{% url 'job_card_list' %}" class="hover:text-brand-darkest">Job Cards</a>
+                <span>/</span>
+                <a href="{% url 'job_card_detail' job_card.id %}" class="hover:text-brand-darkest">{{ job_card.job_card_no }}</a>
+                <span>/</span>
+                <span class="text-brand-darkest font-semibold">{{ test.test_title }}</span>
+            </div>
+            <h1 class="text-xl font-semibold text-brand-darkest">{{ sample.sample_id }} &mdash; {{ test.test_title }}</h1>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <a href="{% url 'job_card_detail' job_card.id %}"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-brand-light bg-white px-3.5 py-2 text-xs font-semibold text-brand-darkest hover:bg-brand-soft transition">
+                &larr; Back to Job Card
+            </a>
+            {% if can_revise_job_cards and item.status != 'cancelled' %}
+            <form method="post" action="{% url 'job_card_item_detail' item.id %}" class="inline"
+                onsubmit="return confirm('Send this sample test for revision / retest?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="revise">
+                <button type="submit"
+                    class="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700 transition">
+                    <img src="{% static 'icons/rotate-ccw.svg' %}" class="h-3.5 w-3.5 brightness-0 invert" alt="">
+                    Revise
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="space-y-2 no-print">
+        {% for message in messages %}
+        <div class="rounded-xl border border-brand-light bg-white px-4 py-3 text-xs font-medium text-brand-darkest shadow-xs">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- 2-COLUMN LAYOUT -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT: TEST DETAILS (5 cols) -->
+        <div class="lg:col-span-5 overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+            <div class="bg-brand-darkest px-5 py-3.5 text-white">
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                    <span class="h-2 w-2 rounded-full bg-brand-accent"></span>
+                    <span>TEST DETAILS</span>
+                </div>
+            </div>
+
+            <div class="p-4">
+                <table class="w-full text-xs border-collapse">
+                    <tbody class="divide-y divide-brand-light/70">
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid w-44">Sample ID</th>
+                            <td class="py-2 font-mono font-bold text-brand-darkest">{{ sample.sample_id }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Sample Description</th>
+                            <td class="py-2 font-medium text-brand-darkest">{{ sample.sample_description|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Sample Color</th>
+                            <td class="py-2 text-brand-darkest">{{ sample.sample_color|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Sample Type</th>
+                            <td class="py-2 text-brand-darkest">{{ sample.sample_type|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Sample Reference</th>
+                            <td class="py-2 text-brand-darkest">{{ sample.sample_reference|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Status</th>
+                            <td class="py-2">
+                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold
+                                    {% if item.status == 'completed' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+                                    {% elif item.status == 'rejected' %}bg-red-50 text-red-700 border border-red-200
+                                    {% elif item.status == 'in_progress' %}bg-blue-50 text-blue-700 border border-blue-200
+                                    {% else %}bg-slate-100 text-slate-700{% endif %}">
+                                    {{ item.get_status_display|default:item.status|title }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Assigned By</th>
+                            <td class="py-2 text-brand-darkest">{% if item.assigned_by %}{{ item.assigned_by.full_name|default:item.assigned_by.email }}{% else %}—{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Assigned To</th>
+                            <td class="py-2 text-brand-darkest">
+                                {% if item.assigned_to %}{{ item.assigned_to.full_name|default:item.assigned_to.email }}
+                                {% elif item.performed_by %}{{ item.performed_by.full_name|default:item.performed_by.email }}
+                                {% else %}—{% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Started at</th>
+                            <td class="py-2 font-mono text-brand-darkest">{{ item.started_at|date:"Y-m-d H:i:s"|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Ended at</th>
+                            <td class="py-2 font-mono text-brand-darkest">{{ item.completed_at|date:"Y-m-d H:i:s"|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Conclusion</th>
+                            <td class="py-2 text-brand-darkest">{{ item.conclusion|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Statement of Conformity</th>
+                            <td class="py-2 text-brand-darkest">{{ trf.statement_of_conformity|title }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Type of Statement of Conformity</th>
+                            <td class="py-2 text-brand-darkest">
+                                {% if trf.type_of_statement_of_conformity and trf.type_of_statement_of_conformity != 'N/A' %}
+                                    {{ trf.type_of_statement_of_conformity }}
+                                {% else %}—{% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Short Title</th>
+                            <td class="py-2 font-medium text-brand-darkest">{{ test.test_title }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Title</th>
+                            <td class="py-2 text-brand-darkest">{{ test.description|default:"—" }}</td>
+                        </tr>
+                        <tr>
+                            <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Test Group</th>
+                            <td class="py-2 font-semibold text-brand-darkest">{{ test.test_type.name }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RIGHT: RESULTS & EXECUTION PANEL (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+            <div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+                <div class="bg-brand-darkest px-5 py-3.5 text-white flex items-center justify-between">
+                    <span class="text-xs font-bold tracking-wide">{{ sample.sample_id }} - {{ test.test_title }}</span>
+                    <span class="text-[11px] font-mono text-white/70">{{ test.numerical_notation|default:"" }}</span>
+                </div>
+
+                <!-- Structured Results & Conditions Table -->
+                <div class="p-5">
+                    <table class="w-full text-xs border border-brand-light border-collapse">
+                        <tbody>
+                            <tr class="border-b border-brand-light">
+                                <th class="border-r border-brand-light bg-brand-soft px-3 py-2.5 text-left font-bold text-brand-darkest w-28 align-top">
+                                    Results
+                                </th>
+                                <td class="p-0">
+                                    <table class="w-full border-collapse">
+                                        <tbody>
+                                            {% for param_name, param_val in item.sample_test.results_data.items %}
+                                            <tr class="border-b border-brand-light/70">
+                                                <td class="px-3 py-2 font-semibold text-brand-darkest w-1/2 border-r border-brand-light/70">{{ param_name }}</td>
+                                                <td class="px-3 py-2 font-mono font-bold text-brand-accent">{{ param_val|default:"—" }}</td>
+                                            </tr>
+                                            {% empty %}
+                                            <tr class="border-b border-brand-light/70">
+                                                <td colspan="2" class="px-3 py-2 text-brand-mid">—</td>
+                                            </tr>
+                                            {% endfor %}
+                                            {% if item.conditions %}
+                                            <tr>
+                                                <td class="px-3 py-2 font-semibold text-brand-darkest border-r border-brand-light/70">Conditions</td>
+                                                <td class="px-3 py-2 text-brand-darkest">
+                                                    {% for ck, cv in item.conditions.items %}
+                                                    <span class="mr-3"><strong>{{ ck }}:</strong> {{ cv }}</span>
+                                                    {% endfor %}
+                                                </td>
+                                            </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="border-r border-brand-light bg-brand-soft px-3 py-2.5 text-left font-bold text-brand-darkest align-top">
+                                    Raw Data
+                                </th>
+                                <td class="px-3 py-2.5 text-brand-darkest whitespace-pre-line">{{ item.raw_data|default:"-" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Edit / Record Form -->
+                {% if item.status != 'cancelled' and can_record_job_card_results or item.status != 'cancelled' and can_edit_job_cards %}
+                <form method="post" action="{% url 'job_card_item_detail' item.id %}" class="border-t border-brand-light bg-brand-soft/40 p-5 space-y-4 text-xs">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="mb-1 block font-bold text-brand-darkest">Assigned To</label>
+                            <select name="assigned_to"
+                                class="w-full rounded-xl border border-brand-light bg-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                                <option value="">-- Select Analyst --</option>
+                                {% for u in staff_users %}
+                                <option value="{{ u.id }}" {% if item.assigned_to_id == u.id %}selected{% endif %}>{{ u.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="mb-1 block font-bold text-brand-darkest">Status</label>
+                            <select name="status"
+                                class="w-full rounded-xl border border-brand-light bg-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                                <option value="pending" {% if item.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="in_progress" {% if item.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                <option value="completed" {% if item.status == 'completed' %}selected{% endif %}>Completed</option>
+                                <option value="rejected" {% if item.status == 'rejected' %}selected{% endif %}>Rejected / Retest</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {% if test.parameters %}
+                    <div class="space-y-2">
+                        <label class="block font-bold text-brand-darkest">Test Parameters</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {% for param in test.parameters %}
+                            <div class="rounded-xl border border-brand-light bg-white p-2.5">
+                                <input type="hidden" name="param_name[]" value="{{ param.name }}">
+                                <input type="hidden" name="param_unit[]" value="{{ param.unit }}">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-semibold text-brand-darkest">{{ param.name }}</span>
+                                    {% if param.unit %}<span class="text-[10px] font-mono text-brand-mid">{{ param.unit }}</span>{% endif %}
+                                </div>
+                                <input type="text" name="param_value[]"
+                                    value="{% for k, v in item.sample_test.results_data.items %}{% if k == param.name %}{{ v }}{% endif %}{% endfor %}"
+                                    class="w-full rounded-lg border border-brand-light px-2.5 py-1.5 text-xs font-mono text-brand-darkest focus:border-brand-accent focus:outline-none">
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="mb-1 block font-bold text-brand-darkest">Temperature (°C)</label>
+                            <input type="text" name="condition_temperature" value="{{ cond_temp }}"
+                                class="w-full rounded-xl border border-brand-light bg-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="mb-1 block font-bold text-brand-darkest">Humidity (%)</label>
+                            <input type="text" name="condition_humidity" value="{{ cond_hum }}"
+                                class="w-full rounded-xl border border-brand-light bg-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="mb-1 block font-bold text-brand-darkest">Conclusion</label>
+                            <input type="text" name="conclusion" value="{{ item.conclusion }}"
+                                class="w-full rounded-xl border border-brand-light bg-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="mb-1 block font-bold text-brand-darkest">Remarks</label>
+                            <input type="text" name="remarks" value="{{ item.remarks }}"
+                                class="w-full rounded-xl border border-brand-light bg-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="mb-1 block font-bold text-brand-darkest">Raw Data</label>
+                        <textarea name="raw_data" rows="2"
+                            class="w-full rounded-xl border border-brand-light bg-white px-3 py-2 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">{{ item.raw_data }}</textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit"
+                            class="rounded-xl bg-brand-accent px-5 py-2 text-xs font-bold text-white hover:bg-brand-dark transition">
+                            Save Test Details
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

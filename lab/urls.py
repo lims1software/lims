@@ -60,6 +60,9 @@ from .views.trf_views import (
 from .views.job_card_views import (
     job_card_list,
     job_card_detail,
+    job_card_sample_update,
+    job_card_sample_report,
+    job_card_item_detail,
     job_card_item_update_status,
     job_card_revise,
     job_card_item_get_data,
@@ -158,6 +161,9 @@ urlpatterns = [
     # Jobs: Job Cards
     path('job-cards/', job_card_list, name='job_card_list'),
     path('job-cards/<int:pk>/', job_card_detail, name='job_card_detail'),
+    path('job-cards/<int:pk>/samples/<int:sample_id>/update/', job_card_sample_update, name='job_card_sample_update'),
+    path('job-cards/<int:pk>/samples/<int:sample_id>/report/', job_card_sample_report, name='job_card_sample_report'),
+    path('job-cards/items/<int:pk>/', job_card_item_detail, name='job_card_item_detail'),
     path('job-cards/items/<int:pk>/update-status/', job_card_item_update_status, name='job_card_item_update_status'),
     path('job-cards/items/<int:pk>/data/', job_card_item_get_data, name='job_card_item_get_data'),
     path('job-cards/items/<int:pk>/save-results/', job_card_item_save_results, name='job_card_item_save_results'),

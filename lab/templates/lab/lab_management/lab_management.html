@@ -40,17 +40,17 @@
                     <img src="{% static 'icons/pencil.svg' %}" class="h-4 w-4 opacity-70" alt="Edit">
                 </button>
                 {% endif %}
+                {% if can_delete_labs %}
                 <form method="post" action="{% url 'lab_delete' lab.id %}" class="inline"
                     onsubmit="event.preventDefault(); openDeleteModal(this);">
                     {% csrf_token %}
-                    {% if can_delete_labs %}
                     <button type="submit"
                         class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-white transition hover:bg-red-50"
                         title="Delete">
                         <img src="{% static 'icons/trash-2.svg' %}" class="h-4 w-4 opacity-70" alt="Delete">
                     </button>
-                    {% endif %}
                 </form>
+                {% endif %}
             </div>
         </div>
         {% endfor %}

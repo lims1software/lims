@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.core.paginator import Paginator
@@ -6,13 +7,17 @@ from django.db.models import Q
 from django.contrib import messages
 from django.utils import timezone
 from accounts.decorators import role_required
-from ..models import JobCard, JobCardItem, Lab
+from ..models import JobCard, JobCardItem, Lab, Sample
+
+User = get_user_model()
 
 
 def get_user_allowed_labs(user):
     """
-    Returns None if user has unrestricted access (superuser or 'job_card_view').
-    Returns list of lab tokens/names allowed for user.
+    Returns None if user has unrestricted access (superuser or 'job_card_view'
+    without any lab-specific restriction).
+    Returns list of lab tokens/names allowed for user when lab-specific
+    permissions (e.g. job_card_rsl, job_card_tpcl, job_card_ftt) are assigned.
     """
     if user.is_superuser:
         return None
@@ -20,8 +25,6 @@ def get_user_allowed_labs(user):
         return []
 
     role_perms = set(user.role.page_permissions.values_list('url_name', flat=True))
-    if 'job_card_view' in role_perms:
-        return None
 
     allowed = []
     if 'job_card_tpcl' in role_perms:
@@ -32,21 +35,30 @@ def get_user_allowed_labs(user):
         allowed.append('FTT')
 
     # Dynamic check for any custom permission like 'job_card_<lab>'
+    non_lab_perms = {
+        'job_card_view', 'job_card_accept', 'job_card_complete',
+        'job_card_revise', 'job_card_create', 'job_card_delete',
+        'job_card_edit', 'job_card_retest', 'job_card_item_results',
+    }
     for perm in role_perms:
-        if perm.startswith('job_card_') and perm not in [
-            'job_card_view', 'job_card_accept', 'job_card_complete',
-            'job_card_revise', 'job_card_create', 'job_card_delete', 'job_card_edit'
-        ]:
+        if perm.startswith('job_card_') and perm not in non_lab_perms:
             code = perm.replace('job_card_', '').strip()
             if code and code not in allowed:
                 allowed.append(code)
 
+    # Lab-specific permissions always scope the user to those labs,
+    # even if they also hold 'job_card_view'.
+    if allowed:
+        return allowed
+
+    if 'job_card_view' in role_perms:
+        return None
+
     # Dynamic fallback: User's assigned laboratory
     if getattr(user, 'lab', None) and user.lab:
-        if user.lab.name not in allowed:
-            allowed.append(user.lab.name)
+        return [user.lab.name]
 
-    return allowed
+    return []
 
 
 @login_required
@@ -166,7 +178,21 @@ def job_card_detail(request, pk):
             messages.error(request, 'You do not have permission to view Job Cards from this laboratory.')
             return redirect('job_card_list')
 
-    items = job_card.items.select_related('sample_test__sample__parent_sample', 'sample_test__test', 'performed_by').order_by('id')
+    items = list(
+        job_card.items.select_related(
+            'sample_test__sample__parent_sample',
+            'sample_test__test__test_type',
+            'performed_by', 'assigned_by', 'assigned_to',
+        ).prefetch_related('sample_test__sample__components').order_by('id')
+    )
+
+    distinct_samples = []
+    seen_sample_ids = set()
+    for it in items:
+        s = it.sample_test.sample
+        if s.id not in seen_sample_ids:
+            seen_sample_ids.add(s.id)
+            distinct_samples.append(s)
 
     no_of_samples = job_card.total_samples_count()
     no_of_tests = job_card.total_tests_count()
@@ -175,9 +201,175 @@ def job_card_detail(request, pk):
     return render(request, 'lab/jobs/job_card_detail.html', {
         'job_card': job_card,
         'items': items,
+        'distinct_samples': distinct_samples,
         'no_of_samples': no_of_samples,
         'no_of_tests': no_of_tests,
         'completed_tests_count': completed_tests_count,
+    })
+
+
+@login_required
+@role_required(['job_card_edit', 'job_card_complete'])
+def job_card_sample_update(request, pk, sample_id):
+    job_card = get_object_or_404(JobCard, pk=pk)
+    sample = get_object_or_404(Sample, pk=sample_id, trf=job_card.trf)
+    if request.method == 'POST':
+        report_date = request.POST.get('report_date') or None
+        revision_date = request.POST.get('revision_date') or None
+        rev_no_raw = request.POST.get('revision_no', '0')
+        try:
+            rev_no = max(0, int(rev_no_raw))
+        except (ValueError, TypeError):
+            rev_no = sample.revision_no or 0
+
+        sample.report_date = report_date
+        sample.revision_date = revision_date
+        sample.revision_no = rev_no
+        sample.save(update_fields=['report_date', 'revision_date', 'revision_no', 'updated_at'])
+        messages.success(request, f'Report metadata updated for {sample.sample_id}.')
+    return redirect('job_card_detail', pk=job_card.id)
+
+
+@login_required
+@role_required(['job_card_view', 'job_card_tpcl', 'job_card_rsl', 'job_card_ftt', 'job_card_accept', 'job_card_complete'])
+def job_card_sample_report(request, pk, sample_id):
+    job_card = get_object_or_404(
+        JobCard.objects.select_related('trf__customer', 'laboratory'),
+        pk=pk
+    )
+    allowed_labs = get_user_allowed_labs(request.user)
+    if allowed_labs is not None:
+        if not any(l_name.lower() in job_card.laboratory.name.lower() for l_name in allowed_labs):
+            messages.error(request, 'You do not have permission to view reports from this laboratory.')
+            return redirect('job_card_list')
+
+    sample = get_object_or_404(Sample, pk=sample_id, trf=job_card.trf)
+    sample_items = job_card.items.filter(sample_test__sample=sample).select_related(
+        'sample_test__test', 'performed_by'
+    ).order_by('id')
+
+    return render(request, 'lab/jobs/job_card_sample_report.html', {
+        'job_card': job_card,
+        'sample': sample,
+        'sample_items': sample_items,
+    })
+
+
+@login_required
+@role_required(['job_card_view', 'job_card_tpcl', 'job_card_rsl', 'job_card_ftt', 'job_card_accept', 'job_card_complete', 'job_card_item_results'])
+def job_card_item_detail(request, pk):
+    item = get_object_or_404(
+        JobCardItem.objects.select_related(
+            'job_card__trf__customer',
+            'job_card__laboratory',
+            'sample_test__sample__parent_sample',
+            'sample_test__test__test_type',
+            'assigned_by', 'assigned_to', 'performed_by',
+        ),
+        pk=pk
+    )
+    job_card = item.job_card
+    allowed_labs = get_user_allowed_labs(request.user)
+    if allowed_labs is not None:
+        if not any(l_name.lower() in job_card.laboratory.name.lower() for l_name in allowed_labs):
+            messages.error(request, 'You do not have permission to view this Sample Test.')
+            return redirect('job_card_list')
+
+    if request.method == 'POST':
+        user_perms = set()
+        if not request.user.is_superuser and getattr(request.user, 'role', None):
+            user_perms = set(request.user.role.page_permissions.values_list('url_name', flat=True))
+        can_edit_item = request.user.is_superuser or bool(user_perms.intersection({
+            'job_card_edit', 'job_card_complete', 'job_card_accept', 'job_card_retest', 'job_card_item_results', 'job_card_revise'
+        }))
+        if not can_edit_item:
+            from django.core.exceptions import PermissionDenied
+            raise PermissionDenied
+
+        action = request.POST.get('action', 'save')
+        if item.status == 'cancelled':
+            messages.error(request, 'Cancelled test cannot be modified.')
+            return redirect('job_card_item_detail', pk=item.id)
+
+        if action == 'revise':
+            item.status = 'rejected'
+            item.remarks = request.POST.get('remarks', item.remarks).strip()
+            item.save()
+            st = item.sample_test
+            st.status = 'rejected'
+            st.save(update_fields=['status'])
+            _sync_job_card_and_trf_status(job_card, request.user, reopen_if_rejected=False)
+            messages.warning(request, 'Sample Test sent for Revision / Retest.')
+            return redirect('job_card_item_detail', pk=item.id)
+
+        # Save results / assignment / conditions / conclusion / raw_data
+        assigned_to_id = request.POST.get('assigned_to') or None
+        if assigned_to_id:
+            if str(item.assigned_to_id or '') != str(assigned_to_id):
+                item.assigned_to_id = assigned_to_id
+                item.assigned_by = request.user
+        elif not item.assigned_to:
+            item.assigned_to = request.user
+            item.assigned_by = item.assigned_by or request.user
+
+        new_status = request.POST.get('status', item.status).strip()
+        if new_status in dict(JobCardItem.STATUS_CHOICES):
+            item.status = new_status
+
+        if item.status in ('in_progress', 'completed') and not item.started_at:
+            item.started_at = timezone.now()
+        if item.status == 'completed':
+            item.completed_at = timezone.now()
+            item.performed_by = request.user
+
+        # Parameters
+        param_names = request.POST.getlist('param_name[]')
+        param_values = request.POST.getlist('param_value[]')
+        param_units = request.POST.getlist('param_unit[]')
+        results_data = dict(item.sample_test.results_data or {})
+        if param_names:
+            results_data = {}
+            for name, val, unit in zip(param_names, param_values, param_units):
+                n, v, u = name.strip(), val.strip(), unit.strip()
+                if n:
+                    results_data[n] = f"{v} {u}".strip() if (u and v) else v
+
+        temp = request.POST.get('condition_temperature', '').strip()
+        hum = request.POST.get('condition_humidity', '').strip()
+        conditions = {}
+        if temp:
+            conditions['Temperature °C'] = temp
+        if hum:
+            conditions['Humidity %'] = hum
+        if conditions or ('condition_temperature' in request.POST or 'condition_humidity' in request.POST):
+            item.conditions = conditions
+
+        item.conclusion = request.POST.get('conclusion', item.conclusion).strip()
+        item.raw_data = request.POST.get('raw_data', item.raw_data).strip()
+        item.remarks = request.POST.get('remarks', item.remarks).strip()
+        item.save()
+
+        st = item.sample_test
+        st.status = item.status
+        st.results_data = results_data
+        st.result = item.remarks or item.conclusion
+        st.save()
+
+        _sync_job_card_and_trf_status(job_card, request.user, reopen_if_rejected=True)
+        messages.success(request, 'Sample Test details saved.')
+        return redirect('job_card_item_detail', pk=item.id)
+
+    staff_users = User.objects.filter(is_active=True).order_by('first_name', 'last_name', 'email')
+    conds = item.conditions or {}
+    return render(request, 'lab/jobs/job_card_item_detail.html', {
+        'item': item,
+        'job_card': job_card,
+        'sample': item.sample_test.sample,
+        'test': item.sample_test.test,
+        'trf': job_card.trf,
+        'staff_users': staff_users,
+        'cond_temp': conds.get('Temperature °C', ''),
+        'cond_hum': conds.get('Humidity %', ''),
     })
 
 

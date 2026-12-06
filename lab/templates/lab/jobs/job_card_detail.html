@@ -210,234 +210,267 @@
         </div>
     </div>
 
-    <!-- Stacked Full-Width Layout (Screen only) -->
+    <!-- JobCard Show Layout (Screen only) -->
     <div class="space-y-6 no-print">
 
-        <!-- TOP: JOB CARD SUMMARY INFO CARD -->
-        <div class="rounded-2xl border border-brand-light bg-white shadow-sm overflow-hidden print:border print:border-slate-300 print:shadow-none">
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-brand-darkest px-5 py-3.5 text-white print:bg-slate-100 print:text-slate-900 print:border-b print:border-slate-300">
-                <div class="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider print:text-slate-900">
-                    <span class="h-2 w-2 rounded-full bg-brand-accent no-print"></span>
-                    <span>Job Card Overview</span>
+        <!-- TOP ROW: JOB CARD DETAILS (Left 4 cols) + SAMPLE TESTS (Right 8 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT: JOB CARD DETAILS -->
+            <div class="lg:col-span-4 overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+                <div class="flex items-center justify-between bg-brand-darkest px-5 py-3.5 text-white">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                        <span class="h-2 w-2 rounded-full bg-brand-accent"></span>
+                        <span>JOB CARD DETAILS</span>
+                    </div>
                 </div>
-                <span class="rounded-full bg-white/10 px-3 py-0.5 text-[11px] font-semibold text-white print:bg-transparent print:text-slate-800 print:border print:border-slate-300">
-                    {{ completed_tests_count }} / {{ no_of_tests }} Test{{ no_of_tests|pluralize }} Completed
-                </span>
+
+                <div class="p-4">
+                    <table class="w-full text-xs border-collapse">
+                        <tbody class="divide-y divide-brand-light/70">
+                            <tr>
+                                <th class="py-2 pr-3 text-left font-semibold text-brand-mid w-32">JOB CARD</th>
+                                <td class="py-2 font-mono font-bold text-brand-accent">{{ job_card.job_card_no }}</td>
+                            </tr>
+                            <tr>
+                                <th class="py-2 pr-3 text-left font-semibold text-brand-mid">TRF</th>
+                                <td class="py-2">
+                                    <a href="{% url 'trf_detail' job_card.trf.id %}" class="font-mono font-semibold text-brand-darkest hover:text-brand-accent hover:underline">
+                                        {{ job_card.trf.trf_id }}
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Laboratory</th>
+                                <td class="py-2 font-semibold text-brand-darkest">{{ job_card.laboratory.name }}</td>
+                            </tr>
+                            <tr>
+                                <th class="py-2 pr-3 text-left font-semibold text-brand-mid">No. of Samples</th>
+                                <td class="py-2 font-bold text-brand-darkest">{{ no_of_samples }}</td>
+                            </tr>
+                            <tr>
+                                <th class="py-2 pr-3 text-left font-semibold text-brand-mid">No. of Tests</th>
+                                <td class="py-2 font-bold text-brand-darkest">{{ no_of_tests }}</td>
+                            </tr>
+                            <tr>
+                                <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Status</th>
+                                <td class="py-2">
+                                    {% if job_card.status == 'completed' %}
+                                    <span class="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">Completed</span>
+                                    {% elif job_card.status == 'rejected' %}
+                                    <span class="inline-flex items-center rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">Rejected</span>
+                                    {% else %}
+                                    <span class="inline-flex items-center rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">{{ job_card.get_status_display|default:job_card.status|title }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="py-2 pr-3 text-left font-semibold text-brand-mid">Receiving</th>
+                                <td class="py-2 font-mono text-brand-darkest">{{ job_card.receiving_at|date:"Y-m-d H:i:s" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-4 p-5 text-xs">
-                <div>
-                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-mid">Job Card #</span>
-                    <span class="mt-0.5 block font-mono text-sm font-bold text-brand-accent">{{ job_card.job_card_no }}</span>
+            <!-- RIGHT: SAMPLE TESTS -->
+            <div class="lg:col-span-8 overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+                <div class="flex items-center justify-between bg-brand-darkest px-5 py-3.5 text-white">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                        <span class="h-2 w-2 rounded-full bg-brand-accent"></span>
+                        <span>SAMPLE TESTS ({{ items|length }})</span>
+                    </div>
                 </div>
 
-                <div>
-                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-mid">TRF Reference</span>
-                    <a href="{% url 'trf_detail' job_card.trf.id %}" class="mt-0.5 inline-block font-mono text-sm font-bold text-brand-darkest hover:text-brand-accent hover:underline">
-                        {{ job_card.trf.trf_id }}
-                    </a>
-                </div>
-
-                <div>
-                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-mid">Customer</span>
-                    <span class="mt-0.5 block font-bold text-brand-darkest">{{ job_card.trf.customer.customer_name }}</span>
-                </div>
-
-                <div>
-                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-mid">Laboratory</span>
-                    <span class="mt-0.5 inline-flex items-center rounded-md bg-brand-soft border border-brand-light px-2 py-0.5 font-bold text-brand-darkest">
-                        {{ job_card.laboratory.name }}
-                    </span>
-                </div>
-
-                <div>
-                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-mid">Samples & Tests</span>
-                    <span class="mt-0.5 block font-semibold text-brand-darkest">{{ no_of_samples }} Sample{{ no_of_samples|pluralize }} &bull; {{ no_of_tests }} Active Test{{ no_of_tests|pluralize }}</span>
-                </div>
-
-                <div>
-                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-mid">Receiving Date</span>
-                    <span class="mt-0.5 block font-medium text-brand-darkest">{{ job_card.receiving_at|date:"M d, Y - g:i A" }}</span>
-                </div>
-
-                <div>
-                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-mid">Target Delivery</span>
-                    <span class="mt-0.5 block font-medium text-brand-darkest">{{ job_card.delivery_date|date:"M d, Y"|default:"—" }}</span>
-                </div>
-
-                <div>
-                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-mid">Created By</span>
-                    <span class="mt-0.5 block font-medium text-brand-darkest">{{ job_card.created_by.full_name|default:job_card.created_by.email|default:"System User" }}</span>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs">
+                        <thead>
+                            <tr class="border-b border-brand-light bg-brand-soft text-left font-semibold text-brand-mid">
+                                <th class="px-3 py-2.5 text-center w-10">Sr#</th>
+                                <th class="px-3 py-2.5">Sample</th>
+                                <th class="px-3 py-2.5 text-center w-16">Test ID</th>
+                                <th class="px-3 py-2.5">Title</th>
+                                <th class="px-3 py-2.5">NN</th>
+                                <th class="px-3 py-2.5 text-center">Status</th>
+                                <th class="px-3 py-2.5">Components</th>
+                                {% if can_record_job_card_results or can_edit_job_cards %}
+                                <th class="px-3 py-2.5 text-right">Result</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-brand-light/70">
+                            {% for item in items %}
+                            <tr class="hover:bg-brand-soft/60 transition {% if item.status == 'cancelled' %}opacity-60{% elif item.status == 'rejected' %}bg-red-50/40{% endif %}">
+                                <td class="px-3 py-2.5 text-center text-brand-mid">{{ forloop.counter }}</td>
+                                <td class="px-3 py-2.5 font-mono font-semibold text-brand-darkest whitespace-nowrap">
+                                    {{ item.sample_test.sample.sample_id }}
+                                </td>
+                                <td class="px-3 py-2.5 text-center font-mono text-brand-mid">{{ item.sample_test.test.id }}</td>
+                                <td class="px-3 py-2.5">
+                                    <a href="{% url 'job_card_item_detail' item.id %}"
+                                        class="font-semibold text-brand-accent hover:underline {% if item.status == 'cancelled' %}line-through text-brand-mid{% endif %}">
+                                        {{ item.sample_test.test.test_title }}
+                                    </a>
+                                </td>
+                                <td class="px-3 py-2.5 font-mono text-brand-mid">{{ item.sample_test.test.numerical_notation|default:"—" }}</td>
+                                <td class="px-3 py-2.5 text-center">
+                                    {% if item.status == 'cancelled' %}
+                                    <span class="inline-flex rounded-full bg-red-50 border border-red-200 px-2 py-0.5 text-[10px] font-semibold text-red-600">Cancelled</span>
+                                    {% elif can_edit_job_cards %}
+                                    <select onchange="updateItemStatus({{ item.id }}, this.value)"
+                                        class="rounded-lg border px-2 py-1 text-[11px] font-semibold focus:outline-none cursor-pointer
+                                        {% if item.status == 'completed' %}bg-emerald-50 text-emerald-700 border-emerald-300
+                                        {% elif item.status == 'in_progress' %}bg-blue-50 text-blue-700 border-blue-300
+                                        {% elif item.status == 'rejected' %}bg-red-50 text-red-700 border-red-300
+                                        {% else %}bg-slate-50 text-slate-700 border-brand-light{% endif %}">
+                                        <option value="pending" {% if item.status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="in_progress" {% if item.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                        <option value="completed" {% if item.status == 'completed' %}selected{% endif %}>Completed</option>
+                                        <option value="rejected" {% if item.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                    </select>
+                                    {% else %}
+                                    <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold
+                                        {% if item.status == 'completed' %}bg-emerald-50 text-emerald-700 border border-emerald-200
+                                        {% elif item.status == 'in_progress' %}bg-blue-50 text-blue-700 border border-blue-200
+                                        {% elif item.status == 'rejected' %}bg-red-50 text-red-700 border border-red-200
+                                        {% else %}bg-slate-100 text-slate-700{% endif %}">
+                                        {{ item.get_status_display|default:item.status|title }}
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-3 py-2.5 text-brand-mid">
+                                    {% if item.sample_test.sample.parent_sample %}
+                                    {{ item.sample_test.sample.parent_sample.sample_id }}
+                                    {% else %}
+                                    —
+                                    {% endif %}
+                                </td>
+                                {% if can_record_job_card_results or can_edit_job_cards %}
+                                <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                                    {% if item.status != 'cancelled' %}
+                                    <button type="button" onclick="openRecordResultModal({{ item.id }})"
+                                        class="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition
+                                        {% if item.status == 'rejected' %}bg-red-600 text-white border-red-600 hover:bg-red-700
+                                        {% elif item.sample_test.results_data or item.status == 'completed' %}bg-brand-soft border-brand-light text-brand-darkest hover:border-brand-accent
+                                        {% else %}bg-brand-accent text-white border-brand-accent hover:bg-brand-dark{% endif %}">
+                                        {% if item.status == 'rejected' %}Perform Re-test{% elif item.sample_test.results_data or item.status == 'completed' %}Edit Values{% else %}Record Result{% endif %}
+                                    </button>
+                                    {% else %}
+                                    —
+                                    {% endif %}
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="px-4 py-6 text-center text-brand-mid">No tests assigned to this job card.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
-
-            {% if job_card.rejected_at %}
-            <div class="border-t border-red-200 bg-red-50/70 px-5 py-3 text-xs text-red-700 flex flex-wrap items-center gap-2">
-                <span class="font-bold">Last Rejected:</span>
-                <span>{{ job_card.rejected_at|date:"M d, Y - g:i A" }}</span>
-                {% if job_card.rejection_reason %}
-                <span class="text-red-500">&bull;</span>
-                <span><strong>Reason:</strong> {{ job_card.rejection_reason }}</span>
-                {% endif %}
-            </div>
-            {% endif %}
         </div>
 
-        <!-- BOTTOM: FULL-WIDTH ASSIGNED TESTS TABLE -->
-        <div class="rounded-2xl border border-brand-light bg-white shadow-sm overflow-hidden print:border print:border-slate-300 print:shadow-none">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-brand-light bg-brand-soft px-5 py-3.5 print:bg-slate-100 print:border-slate-300">
-                <h2 class="text-sm font-bold text-brand-darkest uppercase tracking-wider print:text-slate-900">
-                    Assigned Tests ({{ items.count }})
-                </h2>
+        <!-- BOTTOM: SAMPLE DETAILS (FULL WIDTH) -->
+        <div class="overflow-hidden rounded-2xl border border-brand-light bg-white shadow-sm">
+            <div class="flex items-center justify-between bg-brand-darkest px-5 py-3.5 text-white">
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                    <span class="h-2 w-2 rounded-full bg-brand-accent"></span>
+                    <span>SAMPLE DETAILS ({{ distinct_samples|length }})</span>
+                </div>
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <table class="w-full text-xs">
                     <thead>
-                        <tr class="border-b border-brand-light text-left text-xs font-semibold text-brand-mid bg-brand-soft/60">
-                            <th class="px-4 py-3 text-center w-12">#</th>
-                            <th class="px-4 py-3 w-52">Sample & Component</th>
-                            <th class="px-4 py-3">Test Title & Standard</th>
-                            <th class="px-4 py-3">Result Values & Remarks</th>
-                            <th class="px-4 py-3 text-center w-40">Status</th>
-                            <th class="px-4 py-3 text-right w-40 no-print">Actions</th>
+                        <tr class="border-b border-brand-light bg-brand-soft text-left font-semibold text-brand-mid">
+                            <th class="px-4 py-3">Sample ID</th>
+                            <th class="px-4 py-3">Sample Type</th>
+                            <th class="px-4 py-3">Description</th>
+                            <th class="px-4 py-3 text-center">Sample Image</th>
+                            <th class="px-4 py-3">Special Instructions</th>
+                            <th class="px-4 py-3">Components</th>
+                            <th class="px-4 py-3 w-72">Update</th>
+                            <th class="px-4 py-3 text-center w-24">Report</th>
                         </tr>
                     </thead>
-
                     <tbody class="divide-y divide-brand-light/70">
-                        {% for item in items %}
-                        <tr class="hover:bg-brand-soft/70 transition align-top {% if item.status == 'cancelled' %}opacity-60 bg-brand-soft/50{% elif item.status == 'rejected' %}bg-red-50/50{% endif %}">
-                            <td class="px-4 py-3.5 text-center text-xs font-medium text-brand-mid">{{ forloop.counter }}</td>
-
-                            <td class="px-4 py-3.5">
-                                <span class="inline-block font-mono text-xs font-bold text-brand-accent">
-                                    {{ item.sample_test.sample.sample_id }}
-                                </span>
-                                {% if item.sample_test.sample.sample_description %}
-                                <div class="mt-0.5 text-xs font-medium text-brand-darkest">
-                                    {{ item.sample_test.sample.sample_description }}
-                                </div>
-                                {% endif %}
-                                {% if item.sample_test.sample.parent_sample %}
-                                <div class="mt-0.5 text-[11px] text-brand-mid">
-                                    ↳ Component of {{ item.sample_test.sample.parent_sample.sample_id }}
-                                </div>
+                        {% for sample in distinct_samples %}
+                        <tr class="hover:bg-brand-soft/40 transition align-top">
+                            <td class="px-4 py-3 font-mono font-bold text-brand-accent whitespace-nowrap">{{ sample.sample_id }}</td>
+                            <td class="px-4 py-3 text-brand-darkest">{{ sample.sample_type|default:"Sample" }}</td>
+                            <td class="px-4 py-3 font-medium text-brand-darkest">{{ sample.sample_description|default:"—" }}</td>
+                            <td class="px-4 py-3 text-center">
+                                {% if sample.sample_image1 %}
+                                <a href="{{ sample.sample_image1.url }}" target="_blank" class="inline-block">
+                                    <img src="{{ sample.sample_image1.url }}" alt="{{ sample.sample_id }}" class="h-16 w-16 rounded-lg border border-brand-light object-cover mx-auto">
+                                </a>
+                                {% elif sample.sample_image2 %}
+                                <a href="{{ sample.sample_image2.url }}" target="_blank" class="inline-block">
+                                    <img src="{{ sample.sample_image2.url }}" alt="{{ sample.sample_id }}" class="h-16 w-16 rounded-lg border border-brand-light object-cover mx-auto">
+                                </a>
+                                {% else %}
+                                <span class="text-brand-mid">—</span>
                                 {% endif %}
                             </td>
-
-                            <td class="px-4 py-3.5">
-                                <div class="font-semibold text-brand-darkest {% if item.status == 'cancelled' %}line-through text-brand-mid{% endif %}">
-                                    {{ item.sample_test.test.test_title }}
-                                </div>
-                                <div class="text-xs font-mono text-brand-mid flex flex-wrap items-center gap-1.5 mt-1">
-                                    {% if item.sample_test.test.numerical_notation %}
-                                    <span>{{ item.sample_test.test.numerical_notation }}</span>
-                                    {% endif %}
-                                    {% if item.sample_test.test.parameters %}
-                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-brand-soft text-brand-mid-dark font-sans border border-brand-light">
-                                        {{ item.sample_test.test.parameters|length }} parameter{{ item.sample_test.test.parameters|length|pluralize }}
-                                    </span>
-                                    {% endif %}
-                                </div>
+                            <td class="px-4 py-3 text-brand-mid-dark">{{ sample.special_requirements|default:"—" }}</td>
+                            <td class="px-4 py-3 text-brand-mid-dark">
+                                {% if sample.components.all %}
+                                    {% for comp in sample.components.all %}
+                                    <span class="inline-block rounded bg-brand-soft border border-brand-light px-1.5 py-0.5 text-[10px] font-mono mb-0.5">{{ comp.sample_id }}</span>
+                                    {% endfor %}
+                                {% elif sample.parent_sample %}
+                                    <span class="text-[11px]">Component of {{ sample.parent_sample.sample_id }}</span>
+                                {% else %}
+                                    —
+                                {% endif %}
                             </td>
-
-                            <td class="px-4 py-3.5">
-                                {% if item.sample_test.results_data %}
-                                    <div class="flex flex-wrap gap-1.5 mb-1">
-                                        {% for param_name, param_val in item.sample_test.results_data.items %}
-                                            {% if param_val %}
-                                            <span class="inline-flex items-center gap-1 rounded-md bg-brand-soft border border-brand-light px-2 py-0.5 text-xs text-brand-darkest">
-                                                <span class="font-medium text-brand-mid text-[11px]">{{ param_name }}:</span>
-                                                <span class="font-bold text-brand-accent text-xs">{{ param_val }}</span>
-                                            </span>
-                                            {% endif %}
-                                        {% endfor %}
+                            <td class="px-4 py-3">
+                                {% if can_edit_job_cards %}
+                                <form method="post" action="{% url 'job_card_sample_update' job_card.id sample.id %}" class="space-y-1.5">
+                                    {% csrf_token %}
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label class="font-semibold text-brand-mid-dark w-24 shrink-0">Report Date</label>
+                                        <input type="date" name="report_date" value="{{ sample.report_date|date:'Y-m-d' }}"
+                                            class="w-full rounded-lg border border-brand-light bg-brand-white px-2 py-1 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
                                     </div>
-                                    {% if item.remarks %}
-                                    <div class="text-[11px] text-brand-mid italic">{{ item.remarks }}</div>
-                                    {% endif %}
-                                {% elif item.remarks %}
-                                    <span class="text-xs text-brand-darkest">{{ item.remarks }}</span>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label class="font-semibold text-brand-mid-dark w-24 shrink-0">Revision Date</label>
+                                        <input type="date" name="revision_date" value="{{ sample.revision_date|date:'Y-m-d' }}"
+                                            class="w-full rounded-lg border border-brand-light bg-brand-white px-2 py-1 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label class="font-semibold text-brand-mid-dark w-24 shrink-0">Revision No.</label>
+                                        <input type="number" min="0" name="revision_no" value="{{ sample.revision_no|default:0 }}"
+                                            class="w-full rounded-lg border border-brand-light bg-brand-white px-2 py-1 text-xs text-brand-darkest focus:border-brand-accent focus:outline-none">
+                                    </div>
+                                    <div class="flex justify-end pt-1">
+                                        <button type="submit"
+                                            class="inline-flex items-center gap-1 rounded-lg bg-brand-mid px-3 py-1 text-[11px] font-semibold text-white hover:bg-brand-mid-dark transition">
+                                            Save
+                                        </button>
+                                    </div>
+                                </form>
                                 {% else %}
-                                    <span class="text-xs text-brand-mid">—</span>
-                                {% endif %}
-                                {% if item.performed_by %}
-                                <div class="mt-1 text-[10px] text-brand-mid">
-                                    By {{ item.performed_by.full_name|default:item.performed_by.email }}{% if item.completed_at %} &bull; {{ item.completed_at|date:"M d, Y" }}{% endif %}
+                                <div class="space-y-1 text-[11px]">
+                                    <div><span class="text-brand-mid">Report Date:</span> <strong>{{ sample.report_date|date:"Y-m-d"|default:"—" }}</strong></div>
+                                    <div><span class="text-brand-mid">Revision Date:</span> <strong>{{ sample.revision_date|date:"Y-m-d"|default:"—" }}</strong></div>
+                                    <div><span class="text-brand-mid">Revision No.:</span> <strong>{{ sample.revision_no|default:0 }}</strong></div>
                                 </div>
                                 {% endif %}
                             </td>
-
-                            <td class="px-4 py-3.5 text-center">
-                                <span class="print-only text-xs font-semibold uppercase">{{ item.get_status_display|default:item.status|title }}</span>
-                                {% if item.status == 'cancelled' %}
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-600 border border-red-200 no-print">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>Cancelled
-                                </span>
-                                {% elif item.status == 'rejected' %}
-                                <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700 border border-red-200 no-print">
-                                    Retest Required
-                                </span>
-                                {% elif can_edit_job_cards %}
-                                <select onchange="updateItemStatus({{ item.id }}, this.value)"
-                                    class="w-full rounded-lg border px-2.5 py-1.5 text-xs font-semibold focus:outline-none no-print cursor-pointer
-                                    {% if item.status == 'completed' %}bg-emerald-50 text-emerald-700 border-emerald-300
-                                    {% elif item.status == 'in_progress' %}bg-blue-50 text-blue-700 border-blue-300
-                                    {% else %}bg-slate-50 text-slate-700 border-brand-light{% endif %}">
-                                    <option value="pending" {% if item.status == 'pending' %}selected{% endif %}>Pending</option>
-                                    <option value="in_progress" {% if item.status == 'in_progress' %}selected{% endif %}>In Progress</option>
-                                    <option value="completed" {% if item.status == 'completed' %}selected{% endif %}>Completed</option>
-                                    <option value="rejected" {% if item.status == 'rejected' %}selected{% endif %}>Rejected / Retest</option>
-                                </select>
-                                {% else %}
-                                <span class="rounded-full px-2.5 py-0.5 text-xs font-medium no-print
-                                    {% if item.status == 'completed' %}bg-emerald-100 text-emerald-800
-                                    {% elif item.status == 'in_progress' %}bg-blue-100 text-blue-800
-                                    {% else %}bg-slate-100 text-slate-700{% endif %}">
-                                    {{ item.status|title }}
-                                </span>
-                                {% endif %}
-                            </td>
-
-                            <td class="px-4 py-3.5 text-right no-print">
-                                {% if item.status != 'cancelled' %}
-                                    {% if can_record_job_card_results or can_edit_job_cards or user.is_staff %}
-                                    <button type="button" onclick="openRecordResultModal({{ item.id }})"
-                                        class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition shadow-xs whitespace-nowrap
-                                        {% if item.status == 'rejected' %}
-                                            bg-red-600 hover:bg-red-700 text-white border-red-600 font-bold
-                                        {% elif item.sample_test.results_data or item.status == 'completed' %}
-                                            bg-brand-soft border-brand-light text-brand-darkest hover:bg-brand-pale hover:border-brand-accent/40
-                                        {% else %}
-                                            bg-brand-accent hover:bg-brand-dark text-white border-brand-accent
-                                        {% endif %}">
-                                        {% if item.status == 'rejected' %}
-                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                                        </svg>
-                                        Perform Re-test
-                                        {% else %}
-                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                        </svg>
-                                        {% if item.sample_test.results_data or item.status == 'completed' %}
-                                            Edit Values
-                                        {% else %}
-                                            Record Result
-                                        {% endif %}
-                                        {% endif %}
-                                    </button>
-                                    {% endif %}
-                                {% else %}
-                                    <span class="text-xs text-brand-mid italic">—</span>
-                                {% endif %}
+                            <td class="px-4 py-3 text-center">
+                                <a href="{% url 'job_card_sample_report' job_card.id sample.id %}"
+                                    class="inline-flex items-center gap-1.5 rounded-lg bg-brand-darkest px-3 py-1.5 text-[11px] font-bold text-white hover:bg-brand-dark transition">
+                                    <img src="{% static 'icons/printer.svg' %}" class="h-3.5 w-3.5 brightness-0 invert" alt="">
+                                    PRINT
+                                </a>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="6" class="px-5 py-8 text-center text-sm text-brand-mid">
-                                No tests assigned to this job card.
-                            </td>
+                            <td colspan="8" class="px-4 py-6 text-center text-brand-mid">No samples in this job card.</td>
                         </tr>
                         {% endfor %}
                     </tbody>

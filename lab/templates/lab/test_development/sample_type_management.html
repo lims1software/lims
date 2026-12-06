@@ -9,7 +9,7 @@
         <h1 class="text-2xl font-semibold text-brand-darkest">Sample Types</h1>
         <p class="text-sm text-brand-mid mt-0.5">Manage types used for TRF samples and components (e.g. Fabric, Yarn, Garment)</p>
     </div>
-    {% if can_create_sample_types or can_view_test_development %}
+    {% if can_create_sample_types %}
     <button type="button" onclick="openCreateSampleTypeModal()"
         class="inline-flex items-center gap-2 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark focus:outline-none focus:ring-2 focus:ring-brand-accent">
         <img src="{% static 'icons/plus.svg' %}" class="h-4 w-4 brightness-0 invert" alt="">
@@ -47,14 +47,14 @@
                 {% endif %}
             </div>
             <div class="flex items-center gap-1">
-                {% if can_edit_sample_types or can_view_test_development %}
+                {% if can_edit_sample_types %}
                 <button type="button" onclick="openEditSampleTypeModal('{{ st.id }}', '{{ st.name|escapejs }}', '{{ st.description|escapejs }}')"
                     class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand-light bg-white transition hover:border-brand-accent hover:bg-brand-accent/10"
                     title="Edit">
                     <img src="{% static 'icons/pencil.svg' %}" class="h-4 w-4 opacity-70" alt="Edit">
                 </button>
                 {% endif %}
-                {% if can_delete_sample_types or can_view_test_development %}
+                {% if can_delete_sample_types %}
                 <form method="post" action="{% url 'sample_type_delete' st.id %}" class="inline"
                     onsubmit="event.preventDefault(); openDeleteModal(this);">
                     {% csrf_token %}
@@ -73,10 +73,12 @@
     <div class="px-5 py-10 text-center">
         <h3 class="text-sm font-semibold text-brand-darkest">No sample types found.</h3>
         <p class="text-xs text-brand-mid mt-1">Create standard sample types like Fabric, Yarn, Garment, Chemical, etc.</p>
+        {% if can_create_sample_types %}
         <button type="button" onclick="openCreateSampleTypeModal()"
             class="mt-4 rounded-xl bg-brand-mid px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-mid-dark">
             Add Sample Type
         </button>
+        {% endif %}
     </div>
     {% endif %}
 </div>

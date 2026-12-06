@@ -512,6 +512,10 @@ class Sample(models.Model):
 
     specifications = models.JSONField(default=dict, blank=True)
 
+    report_date = models.DateField(null=True, blank=True)
+    revision_date = models.DateField(null=True, blank=True)
+    revision_no = models.PositiveIntegerField(default=0)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -593,7 +597,13 @@ class JobCardItem(models.Model):
     sample_test = models.ForeignKey(SampleTest, on_delete=models.CASCADE, related_name='job_card_items')
     status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='pending')
     remarks = models.TextField(blank=True)
+    conclusion = models.TextField(blank=True)
+    raw_data = models.TextField(blank=True)
+    conditions = models.JSONField(default=dict, blank=True)
+    assigned_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_job_card_items')
+    assigned_to = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='allocated_job_card_items')
     performed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):

@@ -446,11 +446,13 @@
                                         {% else %}
                                         <span class="inline-flex items-center gap-1 rounded-md bg-brand-soft border border-brand-light px-2 py-0.5 text-[10px] font-medium text-brand-darkest">
                                             {{ st.test.test_title }}
+                                            {% if can_delete_samples %}
                                             <form method="post" action="{% url 'sample_test_delete' st.id %}" class="inline no-print"
                                                 onsubmit="return confirm('Remove this test?');">
                                                 {% csrf_token %}
                                                 <button type="submit" class="text-red-500 hover:text-red-700 font-bold ml-0.5">×</button>
                                             </form>
+                                            {% endif %}
                                         </span>
                                         {% endif %}
                                         {% endfor %}
@@ -549,11 +551,13 @@
                                         {% else %}
                                         <span class="inline-flex items-center gap-1 rounded-md bg-brand-soft border border-brand-light px-2 py-0.5 text-[10px] font-medium text-brand-darkest">
                                             {{ st.test.test_title }}
+                                            {% if can_delete_samples %}
                                             <form method="post" action="{% url 'sample_test_delete' st.id %}" class="inline no-print"
                                                 onsubmit="return confirm('Remove this test?');">
                                                 {% csrf_token %}
                                                 <button type="submit" class="text-red-500 hover:text-red-700 font-bold ml-0.5">×</button>
                                             </form>
+                                            {% endif %}
                                         </span>
                                         {% endif %}
                                         {% endfor %}

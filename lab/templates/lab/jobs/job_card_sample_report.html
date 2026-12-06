@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Test Report - {{ sample.sample_id }}{% endblock %}
+{% block page_heading %}Sample Test Report{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Screen Toolbar -->
+    <div class="flex items-center justify-between no-print">
+        <a href="{% url 'job_card_detail' job_card.id %}"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-brand-light bg-white px-4 py-2 text-xs font-semibold text-brand-darkest hover:bg-brand-soft transition">
+            &larr; Back to {{ job_card.job_card_no }}
+        </a>
+        <button type="button" onclick="window.print()"
+            class="inline-flex items-center gap-2 rounded-xl bg-brand-darkest px-4 py-2 text-xs font-semibold text-white hover:bg-brand-dark transition">
+            <img src="{% static 'icons/printer.svg' %}" class="h-3.5 w-3.5 brightness-0 invert" alt="">
+            Print Report
+        </button>
+    </div>
+
+    <!-- Clean B&W Printable Report -->
+    <div class="print-doc rounded-2xl border border-brand-light bg-white p-6 shadow-sm">
+        <div class="print-header flex items-end justify-between border-b-2 border-black pb-3 mb-4">
+            <div>
+                <h1 class="print-title text-xl font-bold uppercase tracking-wide">Test Report</h1>
+                <p class="print-subtitle text-xs">{{ job_card.laboratory.name }}</p>
+            </div>
+            <div class="text-right text-xs">
+                <div><strong>Sample ID:</strong> {{ sample.sample_id }}</div>
+                <div><strong>Job Card #:</strong> {{ job_card.job_card_no }}</div>
+                <div><strong>TRF #:</strong> {{ job_card.trf.trf_id }}</div>
+                <div><strong>Report Date:</strong> {{ sample.report_date|date:"Y-m-d"|default:"—" }}</div>
+                {% if sample.revision_no %}
+                <div><strong>Revision:</strong> Rev {{ sample.revision_no }}{% if sample.revision_date %} ({{ sample.revision_date|date:"Y-m-d" }}){% endif %}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <table class="print-table w-full border-collapse text-xs mb-4">
+            <tbody>
+                <tr>
+                    <th class="border border-slate-400 bg-slate-100 px-3 py-2 text-left w-36">Customer</th>
+                    <td class="border border-slate-400 px-3 py-2">{{ job_card.trf.customer.customer_name }}</td>
+                    <th class="border border-slate-400 bg-slate-100 px-3 py-2 text-left w-36">Sample Type</th>
+                    <td class="border border-slate-400 px-3 py-2">{{ sample.sample_type|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th class="border border-slate-400 bg-slate-100 px-3 py-2 text-left">Description</th>
+                    <td class="border border-slate-400 px-3 py-2">{{ sample.sample_description|default:"—" }}</td>
+                    <th class="border border-slate-400 bg-slate-100 px-3 py-2 text-left">Color / Reference</th>
+                    <td class="border border-slate-400 px-3 py-2">{{ sample.sample_color|default:"—" }} / {{ sample.sample_reference|default:"—" }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="print-table w-full border-collapse text-xs">
+            <thead>
+                <tr>
+                    <th class="border border-slate-400 bg-slate-100 px-3 py-2 text-center w-10">#</th>
+                    <th class="border border-slate-400 bg-slate-100 px-3 py-2 text-left">Test Title &amp; Method</th>
+                    <th class="border border-slate-400 bg-slate-100 px-3 py-2 text-left">Results</th>
+                    <th class="border border-slate-400 bg-slate-100 px-3 py-2 text-left">Conclusion</th>
+                    <th class="border border-slate-400 bg-slate-100 px-3 py-2 text-center w-24">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in sample_items %}
+                <tr>
+                    <td class="border border-slate-400 px-3 py-2 text-center">{{ forloop.counter }}</td>
+                    <td class="border border-slate-400 px-3 py-2">
+                        <strong>{{ item.sample_test.test.test_title }}</strong>
+                        {% if item.sample_test.test.numerical_notation %}<br>{{ item.sample_test.test.numerical_notation }}{% endif %}
+                    </td>
+                    <td class="border border-slate-400 px-3 py-2">
+                        {% for k, v in item.sample_test.results_data.items %}
+                        <div><strong>{{ k }}:</strong> {{ v }}</div>
+                        {% empty %}
+                        {{ item.remarks|default:"—" }}
+                        {% endfor %}
+                    </td>
+                    <td class="border border-slate-400 px-3 py-2">{{ item.conclusion|default:"—" }}</td>
+                    <td class="border border-slate-400 px-3 py-2 text-center">{{ item.get_status_display|default:item.status|title }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="print-signatures grid grid-cols-3 gap-6 mt-10 text-center text-xs">
+            <div>
+                <div class="print-sign-line border-b border-black h-10 mb-1"></div>
+                <strong>Tested By</strong>
+            </div>
+            <div>
+                <div class="print-sign-line border-b border-black h-10 mb-1"></div>
+                <strong>Reviewed By</strong>
+            </div>
+            <div>
+                <div class="print-sign-line border-b border-black h-10 mb-1"></div>
+                <strong>Approved By</strong>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

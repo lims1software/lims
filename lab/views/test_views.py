@@ -59,6 +59,7 @@ def test_type_delete(request, test_type_id):
 
 # ========================= Sample Type =========================
 @login_required
+@role_required('sample_type_view')
 def sample_type_management(request):
     sample_types = SampleType.objects.all().order_by('name')
     return render(request, 'lab/test_development/sample_type_management.html', {
@@ -68,6 +69,7 @@ def sample_type_management(request):
 
 
 @login_required
+@role_required('sample_type_create')
 def sample_type_create(request):
     if request.method != 'POST':
         return redirect('sample_type_management')
@@ -85,6 +87,7 @@ def sample_type_create(request):
 
 
 @login_required
+@role_required('sample_type_edit')
 def sample_type_edit(request, sample_type_id):
     obj = get_object_or_404(SampleType, id=sample_type_id)
     if request.method != 'POST':
@@ -103,6 +106,7 @@ def sample_type_edit(request, sample_type_id):
 
 
 @login_required
+@role_required('sample_type_delete')
 def sample_type_delete(request, sample_type_id):
     obj = get_object_or_404(SampleType, id=sample_type_id)
     if request.method == 'POST':

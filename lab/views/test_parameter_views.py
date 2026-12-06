@@ -165,6 +165,7 @@ def test_parameter_delete(request, pk):
 
 
 @login_required
+@role_required(['test_parameter_view', 'test_view', 'test_create', 'test_edit'])
 def test_parameters_json(request):
     """
     API endpoint returning all active parameters grouped or listed for use in Test create/edit form.
@@ -192,6 +193,7 @@ def test_parameters_json(request):
 
 
 @login_required
+@role_required(['test_parameter_create', 'test_parameter_edit', 'test_create', 'test_edit'])
 def testing_unit_create(request):
     """AJAX endpoint to create a new TestingUnit and return it."""
     if request.method != 'POST':
